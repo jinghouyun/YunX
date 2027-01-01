@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -117,9 +118,9 @@ fun AnnouncementListPage(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.vm_announcements_title), style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.vm_announcements_title),
+                navigation = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
@@ -134,9 +135,6 @@ fun AnnouncementListPage(
                         Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.vm_refresh))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->

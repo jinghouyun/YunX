@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.preview
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -139,16 +140,9 @@ fun MediaPreviewScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (!immersive) {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = title,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    },
-                    navigationIcon = {
+                YunXGlassTopBar(
+                    title = title,
+                    navigation = {
                         IconButton(onClick = onClose) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
@@ -166,9 +160,6 @@ fun MediaPreviewScreen(
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
                 )
             }
         }

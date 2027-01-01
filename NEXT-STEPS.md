@@ -85,6 +85,7 @@
 - 2027-01-01：阶段 3（ThemeScreen 玻璃卡片 + UpdateSheet 换 GlasmioBottomSheet）→ SUCCESS（3m04s）
 - 2027-01-01：阶段 4（滑块预览不落盘 + 文案拆到 strings_glass.xml）→ SUCCESS（3m16s）
 - 2027-01-01：可选项轮（按钮统一 → 首次全量 13m14s；弹窗 visible 常驻 → 增量 3m49s）→ SUCCESS，产物 `app/build/outputs/apk/debug/app-debug.apk`（187MB）
+- 2027-01-02：照 sample 抄（全量顶栏 GlasmioTopBar + 液态玻璃 DIY 设置 + 壁纸预设，中途修过 IosTypography 包名 / lerp 入参）→ SUCCESS（4m45s）
 
 ### 0.3 可选项收尾（2027-01-01 第二轮，编译通过）
 
@@ -92,3 +93,11 @@
 - **弹窗退场动画**：54 处 `if (cond) { YunXGlassAlertDialog(...) }` 改为常驻挂载 + `visible = cond`（Glasmio 退出动画生效），外层局部 `val` 声明一并提升；DownloadSettingsScreen 的 `options` 重名改为 `retryOptions`。仍未改（保留 `if`/`?.let` 守卫或函数式包装、无退场动画）：`HistoryScreen.pendingDeleteIds`、`MultiAccountDownloadScreen.pendingRisk`、`ResolveScreen.removing`、`DownloadSettingsScreen.speedDialog`，以及 BookmarkScreen/CloudFileSheets/DownloadEngineScreen/DownloadScreen/DownloadSettingsScreen/DriveScreen/SettingsScreen/DownloadLinkDialog/AnnouncementScreen 内以 `@Composable fun XxxDialog(...)` 包装的弹窗（依赖非空 payload，需改签名）。
 - **GlasmioTopBar**：按交接单“有意未做”，未替换。
 - **构建环境补充**：本机 `JAVA_HOME=/home/user/.local/jdk-21.0.13.1+2`（非 `jdk-21`）；`build-apk.sh` 里 `YUNX_USE_MIRROR=false` 首次拉依赖极慢，直接 `sh ./gradlew :app:assembleDebug` 走 settings 里的 aliyun 镜像即可；JDK 需信任环境 CA（`/home/user/.local/android-truststore.jks`，`JAVA_TOOL_OPTIONS` 指定）；SDK license 已写入 `/home/user/.local/android-sdk/licenses/`。
+
+### 0.4 照 Glasmio sample 抄 + DIY 化（2027-01-02，编译通过）
+
+- **顶栏全部改原生 GlasmioTopBar**：新增 `ui/components/GlassTopBar.kt` 的 `YunXGlassTopBar`（GlassSurface 底 + 状态栏内边距 + GlasmioTopBar）；`MainScreen` 主顶栏与其余 27 个文件的 28 处 Material `TopAppBar` 全部替换（Material `TopAppBar` 调用清零）。标题/动作/返回按钮槽原样迁入 `navigation` / `actions`；主顶栏保留 `collapseProgressProvider = { topAppBarState.collapsedFraction }`，其余页面为静态顶栏。
+- **液态玻璃 DIY 设置（照 sample DemoSettings）**：`GlassSettingsSection` 改用 `GlasmioPreferenceGroupTitle + GlasmioGroupedList + GlasmioSwitchPreference + GlasmioListRow(trailing = GlasmioSlider / GlasmioPopUpButton)` 排布；新增 3 项持久化设置（`SettingsRepository` + `ThemeController` + `strings_glass.xml` ×5 语言）：
+  - 顶栏效果：`glass_topbar_effect` 0 经典 UIKit / 1 渐进模糊（经 `YunXGlassHost` 里 `LocalGlasmioTopBarEffect` 下发）
+  - 顶栏样式：`glass_topbar_style` 0..4（GlasmioTopBarStyle：默认 / 紧凑大标题 / 大标题 / 双行 / 双行居左）
+  - 背景壁纸：`glass_wallpaper` 0..4（海蓝渐变 / 极光紫 / 薄荷青 / 暖阳橙 / 极简灰），`YunXGlassHost` 按预设派生渐变采样层

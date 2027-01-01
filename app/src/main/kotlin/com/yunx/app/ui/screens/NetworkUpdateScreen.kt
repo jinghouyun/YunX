@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -98,14 +99,9 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings_network_update),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.settings_network_update),
+                navigation = {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
@@ -113,9 +109,6 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->

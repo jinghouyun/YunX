@@ -10,4 +10,19 @@
     <string name="glass_reduce_transparency_desc">Falls back to opaque surfaces for readability</string>
     <string name="glass_adaptive_title">Adapt to backdrop</string>
     <string name="glass_adaptive_desc">Switches light or dark glass material from what is behind it</string>
+    <string name="glass_topbar_effect_title">Top bar effect</string>
+    <string name="glass_topbar_effect_uikit">Classic (UIKit)</string>
+    <string name="glass_topbar_effect_blur">Progressive blur</string>
+    <string name="glass_topbar_style_title">Top bar style</string>
+    <string name="glass_topbar_style_default">Default</string>
+    <string name="glass_topbar_style_compact">Compact large title</string>
+    <string name="glass_topbar_style_large">Large title</string>
+    <string name="glass_topbar_style_twoline">Two line</string>
+    <string name="glass_topbar_style_twoline_leading">Two line, leading</string>
+    <string name="glass_wallpaper_title">Backdrop wallpaper</string>
+    <string name="glass_wallpaper_default">Ocean blue</string>
+    <string name="glass_wallpaper_aurora">Aurora purple</string>
+    <string name="glass_wallpaper_mint">Mint</string>
+    <string name="glass_wallpaper_sunset">Warm sunset</string>
+    <string name="glass_wallpaper_mono">Minimal gray</string>
 </resources>

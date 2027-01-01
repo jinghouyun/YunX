@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -79,6 +80,8 @@ import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
 import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
 import io.github.neoruaa.glasmio.icons.SfSymbol
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
+import io.github.neoruaa.glasmio.ui.GlasmioTopBar
+import io.github.neoruaa.glasmio.ui.GlasmioTopBarStyle
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationBarStyle
 import io.github.neoruaa.glasmio.ui.GlasmioNavigationIcon
 import io.github.neoruaa.glasmio.ui.GlasmioTabItem
@@ -1203,103 +1206,108 @@ fun MainScreen(
                     //   展开时取 headlineMedium、收起时取 titleLarge，并在这两档之间做字号形变；
                     //   这两个 token 都解析到 MaterialTheme.typography（即本项目 Type.kt 的 22sp / 18sp SemiBold），
                     //   自己再传 style 会覆盖注入值，柔性形变直接失效。
-                    TopAppBar(
-                        title = {
-                            Text(text = stringResource(currentTab.titleRes))
-                        },
-                        actions = {
-                            // 公告入口：所有 Tab 都显示（收藏只在解析页出现，公告是全局入口），
-                            // 位置在收藏图标左侧 —— 与收藏图标共用"图标当源、长成整页"的容器变换手法。
-                            //
-                            // ★ 角标必须画在 IconButton **外面**（外层再套一个 48dp 的 Box）：
-                            //   material3 的 IconButton 内部带 `.clip(CircleShape)`（那颗 40dp 的圆形
-                            //   水波纹 StateLayer），角标一旦超出这颗圆就被切掉 —— 实测症状是红点被切成
-                            //   水滴形（见用户截图）。外层 Box 与 IconButton 同为 48dp 且不裁剪；
-                            //   Box 仍是同一个 48dp 点击区，而角标自身没有 pointerInput，
-                            //   点在角标上的事件照旧落到 IconButton，不影响点击。
-                            Box(
-                                modifier = Modifier.size(48.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        // 从图标进 = 先看列表（清掉上次「查看详情」直接进详情的请求）
-                                        announcementDetailId = null
-                                        showAnnouncements = true
-                                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                    ) {
+                        // 顶栏照 Glasmio sample 换成原生 GlasmioTopBar：
+                        // 标题字号/过渡/动作组由 Glasmio 接管；样式（Default/大标题/双行…）与
+                        // 效果（UIKit / ProgressiveBlur）都能在「主题与外观 → 液态玻璃」里 DIY。
+                        GlasmioTopBar(
+                            title = stringResource(currentTab.titleRes),
+                            style = GlasmioTopBarStyle.entries[
+                                ThemeController.glassTopBarStyle.coerceIn(0, GlasmioTopBarStyle.entries.lastIndex)
+                            ],
+                            collapseProgressProvider = { topAppBarState.collapsedFraction },
+                            actions = {
+                                // 公告入口：所有 Tab 都显示（收藏只在解析页出现，公告是全局入口），
+                                // 位置在收藏图标左侧 —— 与收藏图标共用"图标当源、长成整页"的容器变换手法。
+                                //
+                                // ★ 角标必须画在 IconButton **外面**（外层再套一个 48dp 的 Box）：
+                                //   material3 的 IconButton 内部带 `.clip(CircleShape)`（那颗 40dp 的圆形
+                                //   水波纹 StateLayer），角标一旦超出这颗圆就被切掉 —— 实测症状是红点被切成
+                                //   水滴形（见用户截图）。外层 Box 与 IconButton 同为 48dp 且不裁剪；
+                                //   Box 仍是同一个 48dp 点击区，而角标自身没有 pointerInput，
+                                //   点在角标上的事件照旧落到 IconButton，不影响点击。
+                                Box(
+                                    modifier = Modifier.size(48.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Campaign,
-                                        contentDescription = if (unreadAnnouncementCount > 0) {
-                                            stringResource(R.string.vm_main_announcements_unread, unreadAnnouncementCount)
-                                        } else {
-                                            stringResource(R.string.vm_main_announcements)
-                                        },
+                                    IconButton(
+                                        onClick = {
+                                            // 从图标进 = 先看列表（清掉上次「查看详情」直接进详情的请求）
+                                            announcementDetailId = null
+                                            showAnnouncements = true
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Campaign,
+                                            contentDescription = if (unreadAnnouncementCount > 0) {
+                                                stringResource(R.string.vm_main_announcements_unread, unreadAnnouncementCount)
+                                            } else {
+                                                stringResource(R.string.vm_main_announcements)
+                                            },
+                                            modifier = Modifier.sharedBounds(
+                                                rememberSharedContentState(OVERLAY_KEY_ANNOUNCEMENTS),
+                                                animatedVisibilityScope = sourceScope
+                                            )
+                                        )
+                                    }
+                                    // 未读红点角标：只有主界面显示（公告页自己开着的时候不显示）
+                                    if (unreadAnnouncementCount > 0 && overlayRoute == null) {
+                                        AnnouncementUnreadBadge(
+                                            count = unreadAnnouncementCount,
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .offset(x = (-6).dp, y = 2.dp)
+                                        )
+                                    }
+                                }
+                                // 解析页标题右上角：解析历史入口，放在公告与收藏图标同一组。
+                                if (currentTab == MainTab.Resolve) {
+                                    IconButton(
+                                        onClick = { showHistory = true },
+                                        // 与旁边的收藏入口共用容器变换，打开时展开成整页、返回时收回图标。
                                         modifier = Modifier.sharedBounds(
-                                            rememberSharedContentState(OVERLAY_KEY_ANNOUNCEMENTS),
+                                            rememberSharedContentState(OVERLAY_KEY_HISTORY),
                                             animatedVisibilityScope = sourceScope
                                         )
-                                    )
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.History,
+                                            contentDescription = stringResource(R.string.rs_history_title)
+                                        )
+                                    }
                                 }
-                                // 未读红点角标：只有主界面显示（公告页自己开着的时候不显示）
-                                if (unreadAnnouncementCount > 0 && overlayRoute == null) {
-                                    AnnouncementUnreadBadge(
-                                        count = unreadAnnouncementCount,
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .offset(x = (-6).dp, y = 2.dp)
-                                    )
+                                // 解析页标题右上角：收藏网盘链接入口
+                                if (currentTab == MainTab.Resolve) {
+                                    IconButton(
+                                        onClick = { showBookmarks = true },
+                                        // ★ 收藏页就是从这个图标进来的：图标本身当"源"，用同一个 key 做容器变换，
+                                        //   打开时图标长成整页、关闭时收回图标（与设置页那三行的做法完全一致）
+                                        modifier = Modifier.sharedBounds(
+                                            rememberSharedContentState(OVERLAY_KEY_BOOKMARKS),
+                                            animatedVisibilityScope = sourceScope
+                                        )
+                                    ) {
+                                        Icon(Icons.Outlined.Bookmarks, contentDescription = stringResource(R.string.vm_main_bookmark_links))
+                                    }
                                 }
-                            }
-                            // 解析页标题右上角：解析历史入口，放在公告与收藏图标同一组。
-                            if (currentTab == MainTab.Resolve) {
-                                IconButton(
-                                    onClick = { showHistory = true },
-                                    // 与旁边的收藏入口共用容器变换，打开时展开成整页、返回时收回图标。
-                                    modifier = Modifier.sharedBounds(
-                                        rememberSharedContentState(OVERLAY_KEY_HISTORY),
-                                        animatedVisibilityScope = sourceScope
-                                    )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.History,
-                                        contentDescription = stringResource(R.string.rs_history_title)
-                                    )
-                                }
-                            }
-                            // 解析页标题右上角：收藏网盘链接入口
-                            if (currentTab == MainTab.Resolve) {
-                                IconButton(
-                                    onClick = { showBookmarks = true },
-                                    // ★ 收藏页就是从这个图标进来的：图标本身当"源"，用同一个 key 做容器变换，
-                                    //   打开时图标长成整页、关闭时收回图标（与设置页那三行的做法完全一致）
-                                    modifier = Modifier.sharedBounds(
-                                        rememberSharedContentState(OVERLAY_KEY_BOOKMARKS),
-                                        animatedVisibilityScope = sourceScope
-                                    )
-                                ) {
-                                    Icon(Icons.Outlined.Bookmarks, contentDescription = stringResource(R.string.vm_main_bookmark_links))
+                                // 账号页标题右上角：网盘列表排序 / 隐藏未登录
+                                // ★ 只在账号列表上显示：进了某个网盘的浏览子页时排序没有意义，
+                                //   由 DriveScreen 通过 onSubPageChange 通知本层隐藏。
+                                if (currentTab == MainTab.Drive && !driveSubPageOpen) {
+                                    IconButton(onClick = { showDriveSort = true }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.SwapVert,
+                                            contentDescription = stringResource(R.string.vm_main_sort_drives)
+                                        )
+                                    }
                                 }
                             }
-                            // 账号页标题右上角：网盘列表排序 / 隐藏未登录
-                            // ★ 只在账号列表上显示：进了某个网盘的浏览子页时排序没有意义，
-                            //   由 DriveScreen 通过 onSubPageChange 通知本层隐藏。
-                            if (currentTab == MainTab.Drive && !driveSubPageOpen) {
-                                IconButton(onClick = { showDriveSort = true }) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.SwapVert,
-                                        contentDescription = stringResource(R.string.vm_main_sort_drives)
-                                    )
-                                }
-                            }
-                        },
-                        scrollBehavior = scrollBehavior,
-                        // 柔性顶栏没有专用的 largeTopAppBarColors，用通用 topAppBarColors（同为 TopAppBarColors 类型）
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent,
-                            scrolledContainerColor = Color.Transparent
                         )
-                    )
+                    }
                     }
                 }
                 // ★ Material 3 Expressive 动效规格：MaterialTheme.motionScheme 是 @Composable 属性，只能在 composable 作用域读取；

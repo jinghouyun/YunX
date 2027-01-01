@@ -83,6 +83,18 @@ object ThemeController {
     var glassAdaptiveColor by mutableStateOf(false)
         private set
 
+    /** 顶栏效果：0 = UIKit，1 = 渐进模糊 */
+    var glassTopBarEffect by mutableStateOf(0)
+        private set
+
+    /** 顶栏样式序号（GlasmioTopBarStyle 0..4） */
+    var glassTopBarStyle by mutableStateOf(0)
+        private set
+
+    /** 背景壁纸配色序号（0..4） */
+    var glassWallpaper by mutableStateOf(0)
+        private set
+
     private var initialized = false
 
     /** 从持久化存储加载（幂等；首次调用有效） */
@@ -101,6 +113,9 @@ object ThemeController {
         glassDiffusion = s.glassDiffusion
         glassReduceTransparency = s.glassReduceTransparency
         glassAdaptiveColor = s.glassAdaptiveColor
+        glassTopBarEffect = s.glassTopBarEffect
+        glassTopBarStyle = s.glassTopBarStyle
+        glassWallpaper = s.glassWallpaper
         initialized = true
     }
 
@@ -131,6 +146,24 @@ object ThemeController {
     fun setGlassAdaptiveColor(context: Context, value: Boolean) {
         glassAdaptiveColor = value
         SettingsRepository(context).glassAdaptiveColor = value
+    }
+
+    /** 设置顶栏效果（0 = UIKit，1 = 渐进模糊）并持久化 */
+    fun setGlassTopBarEffect(context: Context, value: Int) {
+        glassTopBarEffect = value.coerceIn(0, 1)
+        SettingsRepository(context).glassTopBarEffect = glassTopBarEffect
+    }
+
+    /** 设置顶栏样式（GlasmioTopBarStyle 序号 0..4）并持久化 */
+    fun setGlassTopBarStyle(context: Context, value: Int) {
+        glassTopBarStyle = value.coerceIn(0, 4)
+        SettingsRepository(context).glassTopBarStyle = glassTopBarStyle
+    }
+
+    /** 设置背景壁纸配色（0..4）并持久化 */
+    fun setGlassWallpaper(context: Context, value: Int) {
+        glassWallpaper = value.coerceIn(0, 4)
+        SettingsRepository(context).glassWallpaper = glassWallpaper
     }
 
     /** 设置深色模式并持久化 */

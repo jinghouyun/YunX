@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -101,16 +102,13 @@ fun LinkOpenScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.vm_link_open_title), style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.vm_link_open_title),
+                navigation = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->

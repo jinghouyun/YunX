@@ -10,4 +10,19 @@
     <string name="glass_reduce_transparency_desc">Revient à des surfaces opaques pour une meilleure lisibilité</string>
     <string name="glass_adaptive_title">Adapter au fond</string>
     <string name="glass_adaptive_desc">Choisit automatiquement le matériau clair ou sombre selon l’arrière-plan</string>
+    <string name="glass_topbar_effect_title">Effet de la barre</string>
+    <string name="glass_topbar_effect_uikit">Classique (UIKit)</string>
+    <string name="glass_topbar_effect_blur">Flou progressif</string>
+    <string name="glass_topbar_style_title">Style de la barre</string>
+    <string name="glass_topbar_style_default">Par défaut</string>
+    <string name="glass_topbar_style_compact">Grand titre compact</string>
+    <string name="glass_topbar_style_large">Grand titre</string>
+    <string name="glass_topbar_style_twoline">Deux lignes</string>
+    <string name="glass_topbar_style_twoline_leading">Deux lignes, à gauche</string>
+    <string name="glass_wallpaper_title">Fond d’écran</string>
+    <string name="glass_wallpaper_default">Bleu océan</string>
+    <string name="glass_wallpaper_aurora">Violet aurore</string>
+    <string name="glass_wallpaper_mint">Menthe</string>
+    <string name="glass_wallpaper_sunset">Coucher de soleil</string>
+    <string name="glass_wallpaper_mono">Gris minimal</string>
 </resources>

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.login
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Context
 import android.graphics.Bitmap
 import android.webkit.WebChromeClient
@@ -177,9 +178,9 @@ fun Pan123LoginScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lg_pan123_title), style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.lg_pan123_title),
+                navigation = {
                     IconButton(onClick = { if (!isSaving && !isSavingManual && !isLoggingIn) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
@@ -230,9 +231,6 @@ fun Pan123LoginScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->

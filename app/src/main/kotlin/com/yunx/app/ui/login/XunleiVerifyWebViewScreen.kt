@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.login
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
@@ -183,14 +184,13 @@ fun XunleiVerifyWebViewScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lg_xunlei_verify_title), style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.lg_xunlei_verify_title),
+                navigation = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { innerPadding ->

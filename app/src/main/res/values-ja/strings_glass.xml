@@ -10,4 +10,19 @@
     <string name="glass_reduce_transparency_desc">読みやすさのため不透明な面に切り替えます</string>
     <string name="glass_adaptive_title">背景に合わせて明暗を自動調整</string>
     <string name="glass_adaptive_desc">ガラス背面の明るさに応じてライト／ダーク素材を切り替えます</string>
+    <string name="glass_topbar_effect_title">トップバーの効果</string>
+    <string name="glass_topbar_effect_uikit">クラシック（UIKit）</string>
+    <string name="glass_topbar_effect_blur">プログレッシブブラー</string>
+    <string name="glass_topbar_style_title">トップバーのスタイル</string>
+    <string name="glass_topbar_style_default">デフォルト</string>
+    <string name="glass_topbar_style_compact">コンパクト大タイトル</string>
+    <string name="glass_topbar_style_large">大タイトル</string>
+    <string name="glass_topbar_style_twoline">2 行</string>
+    <string name="glass_topbar_style_twoline_leading">2 行・左寄せ</string>
+    <string name="glass_wallpaper_title">背景の壁紙</string>
+    <string name="glass_wallpaper_default">オーシャンブルー</string>
+    <string name="glass_wallpaper_aurora">オーロラパープル</string>
+    <string name="glass_wallpaper_mint">ミント</string>
+    <string name="glass_wallpaper_sunset">サンセット</string>
+    <string name="glass_wallpaper_mono">ミニマルグレー</string>
 </resources>

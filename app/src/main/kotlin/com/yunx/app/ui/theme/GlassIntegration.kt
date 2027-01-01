@@ -22,6 +22,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -30,6 +31,8 @@ import androidx.compose.ui.graphics.lerp
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
+import io.github.neoruaa.glasmio.glass.GlasmioTopBarEffect
+import io.github.neoruaa.glasmio.glass.LocalGlasmioTopBarEffect
 
 /**
  * 液态玻璃（Glasmio）接入辅助。
@@ -60,22 +63,35 @@ fun YunXGlassHost(
     content: @Composable () -> Unit,
 ) {
     val glassColors = GlasmioTheme.colors
-    // 以 groupedBackground 为基色，向两侧拉出轻微明暗与色相变化：
-    // 深色模式往深蓝方向走、浅色模式往天蓝/白方向走，保证模糊折射可见又不过分抢眼。
+    // 以 groupedBackground 为基色，按用户选择的壁纸配色拉出明暗与色相变化，
+    // 保证玻璃的模糊 / 折射在平铺页面下也能看见层次。
     val base = glassColors.groupedBackground
-    val wallpaperColors: List<Color> = if (glassColors.isDark) {
+    val isDark = glassColors.isDark
+    // 每种预设给两组强调色（深色模式略提亮、浅色模式略降饱和），最后再与基色 lerp。
+    val presetAccents: List<Pair<Color, Color>> = when (ThemeController.glassWallpaper.coerceIn(0, 4)) {
+        1 -> listOf(Color(0xFF7B5CFF) to Color(0xFFB06AB3)) // 极光紫
+        2 -> listOf(Color(0xFF2DD4BF) to Color(0xFF0F766E)) // 薄荷青
+        3 -> listOf(Color(0xFFFB923C) to Color(0xFFF43F5E)) // 暖阳橙
+        4 -> listOf(Color(0xFF8E8E93) to Color(0xFF3A3A3C)) // 极简灰
+        else -> if (isDark) {
+            listOf(Color(0xFF3D6B99) to Color(0xFF4A7FB5)) // 海蓝渐变（默认）
+        } else {
+            listOf(Color(0xFF7FB3E8) to Color(0xFF9CC6F0))
+        }
+    }
+    val wallpaperColors: List<Color> = if (isDark) {
         listOf(
             base,
-            lerp(base, Color(0xFF3D6B99), 0.22f),
+            lerp(base, presetAccents[0].first, 0.22f),
             lerp(base, Color(0xFF12213A), 0.28f),
-            lerp(base, Color(0xFF4A7FB5), 0.16f),
+            lerp(base, presetAccents[0].second, 0.16f),
         )
     } else {
         listOf(
             base,
-            lerp(base, Color(0xFF7FB3E8), 0.16f),
+            lerp(base, presetAccents[0].first, 0.16f),
             lerp(base, Color(0xFFF4F9FD), 0.45f),
-            lerp(base, Color(0xFF9CC6F0), 0.13f),
+            lerp(base, presetAccents[0].second, 0.13f),
         )
     }
     GlasmioBackdropHost(
@@ -94,6 +110,14 @@ fun YunXGlassHost(
             )
         },
     ) {
-        content()
+        CompositionLocalProvider(
+            LocalGlasmioTopBarEffect provides if (ThemeController.glassTopBarEffect == 1) {
+                GlasmioTopBarEffect.ProgressiveBlur
+            } else {
+                GlasmioTopBarEffect.UIKit
+            }
+        ) {
+            content()
+        }
     }
 }

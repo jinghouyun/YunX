@@ -19,144 +19,131 @@
 package com.yunx.app.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.preference.GlasmioPreferenceGroupTitle
+import io.github.neoruaa.glasmio.preference.GlasmioSwitchPreference
+import io.github.neoruaa.glasmio.ui.GlasmioGroupedList
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
+import io.github.neoruaa.glasmio.ui.GlasmioPopUpButton
+import io.github.neoruaa.glasmio.ui.GlasmioSlider
+import io.github.neoruaa.glasmio.core.IosTypography
 import com.yunx.app.R
 import com.yunx.app.ui.theme.ThemeController
-import io.github.neoruaa.glasmio.ui.GlasmioCard
-import io.github.neoruaa.glasmio.ui.GlasmioSlider
-import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 
 /**
- * 「主题与外观 → 液态玻璃」设置分区：
- * - 总开关（Glasmio liquidGlassEnabled）
- * - 玻璃强度（Glasmio glassDiffusion，0=通透 .. 1=磨砂）
- * - 降低透明度（reduceTransparency）
- * - 按背景自适应明暗（adaptiveColorScheme）
+ * 「主题与外观 → 液态玻璃」设置分区，排布照 Glasmio sample 的 DemoSettings：
+ * 分组标题（GlasmioPreferenceGroupTitle）+ GlasmioGroupedList + GlasmioSwitchPreference /
+ * GlasmioListRow（trailing 里放 GlasmioSlider / GlasmioPopUpButton）。
  *
- * 全部读写 ThemeController（SharedPreferences 持久化），Compose 重组后立即生效。
- * 控件直接用 Glasmio 自带的开关/滑块，放在 GlasmioCard 玻璃卡片里（卡片背景会自动成为控件的采样源）。
+ * 全部读写 ThemeController（SharedPreferences 持久化），改完立即生效：
+ * - 液态玻璃效果（总开关）
+ * - 玻璃强度（0 = 通透 .. 1 = 磨砂）
+ * - 降低透明度
+ * - 按背景自适应明暗
+ * - 顶栏效果（UIKit / 渐进模糊）
+ * - 顶栏样式（GlasmioTopBarStyle 五种）
+ * - 背景壁纸配色（五种渐变预设，玻璃采样它）
  */
 @Composable
 fun GlassSettingsSection(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val topBarStyleLabels = listOf(
+        R.string.glass_topbar_style_default,
+        R.string.glass_topbar_style_compact,
+        R.string.glass_topbar_style_large,
+        R.string.glass_topbar_style_twoline,
+        R.string.glass_topbar_style_twoline_leading,
+    )
+    val topBarEffectLabels = listOf(
+        R.string.glass_topbar_effect_uikit,
+        R.string.glass_topbar_effect_blur,
+    )
+    val wallpaperLabels = listOf(
+        R.string.glass_wallpaper_default,
+        R.string.glass_wallpaper_aurora,
+        R.string.glass_wallpaper_mint,
+        R.string.glass_wallpaper_sunset,
+        R.string.glass_wallpaper_mono,
+    )
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.section_liquid_glass),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-        )
-        GlasmioCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                // 总开关
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.glass_enabled_title),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.glass_enabled_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    GlasmioSwitch(
-                        checked = ThemeController.liquidGlassEnabled,
-                        onCheckedChange = { ThemeController.setLiquidGlassEnabled(context, it) }
+        GlasmioPreferenceGroupTitle(stringResource(R.string.section_liquid_glass))
+        GlasmioGroupedList {
+            GlasmioSwitchPreference(
+                title = { Text(stringResource(R.string.glass_enabled_title), style = IosTypography.body) },
+                description = stringResource(R.string.glass_enabled_desc),
+                checked = ThemeController.liquidGlassEnabled,
+                onCheckedChange = { ThemeController.setLiquidGlassEnabled(context, it) },
+                showTopSeparator = false,
+            )
+            GlasmioListRow(
+                title = stringResource(R.string.glass_strength_title),
+                subtitle = stringResource(R.string.glass_strength_desc),
+                trailing = {
+                    GlasmioSlider(
+                        value = ThemeController.glassDiffusion,
+                        onValueChange = { ThemeController.previewGlassDiffusion(it) },
+                        onValueChangeFinished = {
+                            ThemeController.setGlassDiffusion(context, ThemeController.glassDiffusion)
+                        },
+                        valueRange = 0f..1f,
+                        enabled = ThemeController.liquidGlassEnabled && !ThemeController.glassReduceTransparency,
+                        modifier = Modifier.width(150.dp),
                     )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // 玻璃强度
-                Text(
-                    text = stringResource(R.string.glass_strength_title),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = stringResource(R.string.glass_strength_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                GlasmioSlider(
-                    value = ThemeController.glassDiffusion,
-                    onValueChange = { ThemeController.previewGlassDiffusion(it) },
-                    onValueChangeFinished = {
-                        ThemeController.setGlassDiffusion(context, ThemeController.glassDiffusion)
-                    },
-                    valueRange = 0f..1f,
-                    enabled = ThemeController.liquidGlassEnabled && !ThemeController.glassReduceTransparency,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 降低透明度
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.glass_reduce_transparency_title),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.glass_reduce_transparency_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    GlasmioSwitch(
-                        checked = ThemeController.glassReduceTransparency,
-                        onCheckedChange = { ThemeController.setGlassReduceTransparency(context, it) }
+                },
+            )
+            GlasmioSwitchPreference(
+                title = { Text(stringResource(R.string.glass_reduce_transparency_title), style = IosTypography.body) },
+                description = stringResource(R.string.glass_reduce_transparency_desc),
+                checked = ThemeController.glassReduceTransparency,
+                onCheckedChange = { ThemeController.setGlassReduceTransparency(context, it) },
+            )
+            GlasmioSwitchPreference(
+                title = { Text(stringResource(R.string.glass_adaptive_title), style = IosTypography.body) },
+                description = stringResource(R.string.glass_adaptive_desc),
+                checked = ThemeController.glassAdaptiveColor,
+                onCheckedChange = { ThemeController.setGlassAdaptiveColor(context, it) },
+            )
+            GlasmioListRow(
+                title = stringResource(R.string.glass_topbar_effect_title),
+                trailing = {
+                    GlasmioPopUpButton(
+                        selected = ThemeController.glassTopBarEffect,
+                        items = topBarEffectLabels.indices.toList(),
+                        onSelected = { ThemeController.setGlassTopBarEffect(context, it) },
+                        label = { stringResource(topBarEffectLabels[it]) },
                     )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 按背景自适应明暗
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.glass_adaptive_title),
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.glass_adaptive_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    GlasmioSwitch(
-                        checked = ThemeController.glassAdaptiveColor,
-                        onCheckedChange = { ThemeController.setGlassAdaptiveColor(context, it) }
+                },
+            )
+            GlasmioListRow(
+                title = stringResource(R.string.glass_topbar_style_title),
+                trailing = {
+                    GlasmioPopUpButton(
+                        selected = ThemeController.glassTopBarStyle,
+                        items = topBarStyleLabels.indices.toList(),
+                        onSelected = { ThemeController.setGlassTopBarStyle(context, it) },
+                        label = { stringResource(topBarStyleLabels[it]) },
                     )
-                }
-            }
+                },
+            )
+            GlasmioListRow(
+                title = stringResource(R.string.glass_wallpaper_title),
+                trailing = {
+                    GlasmioPopUpButton(
+                        selected = ThemeController.glassWallpaper,
+                        items = wallpaperLabels.indices.toList(),
+                        onSelected = { ThemeController.setGlassWallpaper(context, it) },
+                        label = { stringResource(wallpaperLabels[it]) },
+                    )
+                },
+            )
         }
     }
 }

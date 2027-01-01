@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.login
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -152,9 +153,9 @@ fun GuangYaLoginScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lg_guangya_title), style = MaterialTheme.typography.titleLarge) },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.lg_guangya_title),
+                navigation = {
                     IconButton(onClick = { if (!isSaving && !isSendingSms) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
@@ -168,7 +169,6 @@ fun GuangYaLoginScreen(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { innerPadding ->

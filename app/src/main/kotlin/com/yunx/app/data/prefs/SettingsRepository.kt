@@ -391,6 +391,27 @@ class SettingsRepository(context: Context) {
             prefs.edit().putBoolean("glass_adaptive_color", value).apply()
         }
 
+    /** 顶栏效果：0 = UIKit（默认），1 = 渐进模糊（ProgressiveBlur） */
+    var glassTopBarEffect: Int
+        get() = prefs.getInt("glass_topbar_effect", 0).coerceIn(0, 1)
+        set(value) {
+            prefs.edit().putInt("glass_topbar_effect", value.coerceIn(0, 1)).apply()
+        }
+
+    /** 顶栏样式（对应 GlasmioTopBarStyle 序号：0 默认 / 1 紧凑大标题 / 2 大标题 / 3 双行 / 4 双行居左） */
+    var glassTopBarStyle: Int
+        get() = prefs.getInt("glass_topbar_style", 0).coerceIn(0, 4)
+        set(value) {
+            prefs.edit().putInt("glass_topbar_style", value.coerceIn(0, 4)).apply()
+        }
+
+    /** 背景壁纸配色（0 海蓝渐变 / 1 极光紫 / 2 薄荷青 / 3 暖阳橙 / 4 极简灰） */
+    var glassWallpaper: Int
+        get() = prefs.getInt("glass_wallpaper", 0).coerceIn(0, 4)
+        set(value) {
+            prefs.edit().putInt("glass_wallpaper", value.coerceIn(0, 4)).apply()
+        }
+
     /**
      * 自定义 GitHub 下载镜像前缀（如 "https://gh.dpik.top/"）。
      * null/空字符串表示使用内置默认镜像（UpdateChecker.MIRROR_PREFIX）。

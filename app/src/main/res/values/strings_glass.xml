@@ -10,4 +10,19 @@
     <string name="glass_reduce_transparency_desc">玻璃退回不透明表面，提升可读性</string>
     <string name="glass_adaptive_title">按背景自适应明暗</string>
     <string name="glass_adaptive_desc">根据玻璃背后的明暗自动切换深色 / 浅色材质</string>
+    <string name="glass_topbar_effect_title">顶栏效果</string>
+    <string name="glass_topbar_effect_uikit">经典（UIKit）</string>
+    <string name="glass_topbar_effect_blur">渐进模糊</string>
+    <string name="glass_topbar_style_title">顶栏样式</string>
+    <string name="glass_topbar_style_default">默认</string>
+    <string name="glass_topbar_style_compact">紧凑大标题</string>
+    <string name="glass_topbar_style_large">大标题</string>
+    <string name="glass_topbar_style_twoline">双行</string>
+    <string name="glass_topbar_style_twoline_leading">双行居左</string>
+    <string name="glass_wallpaper_title">背景壁纸</string>
+    <string name="glass_wallpaper_default">海蓝渐变</string>
+    <string name="glass_wallpaper_aurora">极光紫</string>
+    <string name="glass_wallpaper_mint">薄荷青</string>
+    <string name="glass_wallpaper_sunset">暖阳橙</string>
+    <string name="glass_wallpaper_mono">极简灰</string>
 </resources>

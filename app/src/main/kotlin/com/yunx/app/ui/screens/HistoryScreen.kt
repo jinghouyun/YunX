@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -285,20 +286,13 @@ internal fun HistoryContent(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = if (multiSelectMode) {
+            YunXGlassTopBar(
+                title = if (multiSelectMode) {
                             stringResource(R.string.rs_selected_count, selected.size)
                         } else {
                             stringResource(R.string.rs_history_title)
                         },
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                navigationIcon = {
+                navigation = {
                     val (icon, description) = when {
                         multiSelectMode -> Icons.AutoMirrored.Filled.ArrowBack to
                             stringResource(R.string.rs_cancel_selection)
@@ -354,7 +348,6 @@ internal fun HistoryContent(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { innerPadding ->

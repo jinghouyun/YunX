@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.login
 
+import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
@@ -282,11 +283,9 @@ fun VideoLoginScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(R.string.lg_platform_login_title, platform.displayName), style = MaterialTheme.typography.titleLarge)
-                },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.lg_platform_login_title, platform.displayName),
+                navigation = {
                     IconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
@@ -348,9 +347,6 @@ fun VideoLoginScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->
@@ -558,18 +554,13 @@ private fun ManualCookieLoginScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(R.string.lg_platform_login_title, platform.displayName), style = MaterialTheme.typography.titleLarge)
-                },
-                navigationIcon = {
+            YunXGlassTopBar(
+                title = stringResource(R.string.lg_platform_login_title, platform.displayName),
+                navigation = {
                     IconButton(onClick = { if (!isSaving) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
             )
         }
     ) { innerPadding ->
