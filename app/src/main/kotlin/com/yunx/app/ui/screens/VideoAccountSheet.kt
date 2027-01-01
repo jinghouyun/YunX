@@ -71,6 +71,9 @@ import com.yunx.app.data.db.VideoAccountEntity
 import com.yunx.app.data.network.video.VideoPlatform
 import com.yunx.app.ui.items.logoRes
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 已登录视频平台的账号弹窗：账号列表（设主账号 / 改备注 / 退出）+ 添加账号 + 退出全部账号。
@@ -220,26 +223,27 @@ internal fun VideoAccountSheet(
         }
     }
 
-    if (showRemoveAll) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRemoveAll = false },
-            title = { Text(stringResource(R.string.sh_logout_all_accounts)) },
-            text = {
-                Text(stringResource(R.string.sh_logout_all_confirm, platform.displayName, accounts.size))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRemoveAll = false
-                        onRemoveAll()
-                    }
-                ) {
-                    Text(stringResource(R.string.sh_logout_all), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showRemoveAll = false }) { Text(stringResource(R.string.sh_cancel)) } }
-        )
-    }
+    YunXGlassAlertDialog(
+        visible = showRemoveAll,
+        onDismissRequest = { showRemoveAll = false },
+        title = { Text(stringResource(R.string.sh_logout_all_accounts)) },
+        text = {
+            Text(stringResource(R.string.sh_logout_all_confirm, platform.displayName, accounts.size))
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_cancel),
+                onClick = { showRemoveAll = false },
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.sh_logout_all),
+                onClick = {
+                    showRemoveAll = false
+                    onRemoveAll()
+                },
+            ),
+        ))
+
 }
 
 /** 单条视频账号：昵称/备注 + 主账号徽标（点整行切换），右侧菜单改名 / 退出 */
@@ -318,59 +322,63 @@ private fun VideoAccountRow(
         }
     }
 
-    if (showRename) {
-        var input by remember(account.id) { mutableStateOf(account.remark) }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRename = false },
-            title = { Text(stringResource(R.string.sh_rename_remark)) },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.sh_remark)) },
-                        placeholder = { Text(account.nickname.ifBlank { stringResource(R.string.sh_remark_placeholder) }) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.sh_video_remark_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRename = false
-                        onRename(account.id, input)
-                    }
-                ) { Text(stringResource(R.string.sh_save)) }
-            },
-            dismissButton = { TextButton(onClick = { showRename = false }) { Text(stringResource(R.string.sh_cancel)) } }
-        )
-    }
+    var input by remember(account.id) { mutableStateOf(account.remark) }
+    YunXGlassAlertDialog(
+        visible = showRename,
+        onDismissRequest = { showRename = false },
+        title = { Text(stringResource(R.string.sh_rename_remark)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.sh_remark)) },
+                    placeholder = { Text(account.nickname.ifBlank { stringResource(R.string.sh_remark_placeholder) }) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.sh_video_remark_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_cancel),
+                onClick = { showRename = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.sh_save),
+                onClick = {
+                    showRename = false
+                    onRename(account.id, input)
+                },
+            ),
+        ))
 
-    if (showRemove) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRemove = false },
-            title = { Text(stringResource(R.string.sh_logout_account)) },
-            text = {
-                Text(stringResource(R.string.sh_logout_confirm, displayName))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRemove = false
-                        onRemove(account.id)
-                    }
-                ) {
-                    Text(stringResource(R.string.sh_logout), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showRemove = false }) { Text(stringResource(R.string.sh_cancel)) } }
-        )
-    }
+
+    YunXGlassAlertDialog(
+        visible = showRemove,
+        onDismissRequest = { showRemove = false },
+        title = { Text(stringResource(R.string.sh_logout_account)) },
+        text = {
+            Text(stringResource(R.string.sh_logout_confirm, displayName))
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_cancel),
+                onClick = { showRemove = false },
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.sh_logout),
+                onClick = {
+                    showRemove = false
+                    onRemove(account.id)
+                },
+            ),
+        ))
+
 }

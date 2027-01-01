@@ -98,6 +98,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.ui.components.YunXGlassAlertDialog
+import com.yunx.app.ui.components.alertButton
 import com.yunx.app.R
 import com.yunx.app.data.gopeed.GopeedEngine
 import com.yunx.app.data.gopeed.KernelProvisioner
@@ -113,6 +114,7 @@ import com.yunx.app.util.PermissionState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 下载引擎页（设置 → 下载引擎）：一张卡片里上下两段，对应两套下载器（圆角图标块 + 标题 + 小标签 +
@@ -897,12 +899,12 @@ private fun KernelGithubDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    )
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+        ))
 }
 
 /**
@@ -1034,14 +1036,10 @@ private fun KernelProgressDialog(
                 }
             }
         },
-        confirmButton = {
-            if (finished) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
-            } else {
-                TextButton(onClick = onCancel) {
-                    Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+        buttons = if (finished) {
+            listOf(alertButton(label = stringResource(R.string.action_close), onClick = onDismiss))
+        } else {
+            listOf(cancelAlertButton(label = stringResource(R.string.action_cancel), onClick = onCancel))
         }
     )
 }

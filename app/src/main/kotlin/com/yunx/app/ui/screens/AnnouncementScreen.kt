@@ -80,6 +80,8 @@ import com.yunx.app.ui.components.RemoteImage
 import com.yunx.app.ui.theme.effectsDefault
 import com.yunx.app.ui.viewmodel.AnnouncementViewModel
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /** 公告的共享元素 key：列表项（源）与详情页容器（目标）必须用同一个 key，形变才会发生 */
 internal fun announcementSharedKey(id: String): String = "announcement-item-$id"
@@ -530,11 +532,14 @@ fun AnnouncementPopupDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDetail) { Text(stringResource(R.string.vm_announcement_view_detail)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.vm_got_it)) }
-        }
-    )
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.vm_got_it),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.vm_announcement_view_detail),
+                onClick = onDetail,
+            ),
+        ))
 }

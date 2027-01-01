@@ -90,6 +90,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 视频平台通用登录页：WebView 打开平台官网，登录完成后自动提取 Cookie 并保存。
@@ -413,97 +415,89 @@ fun VideoLoginScreen(
     }
 
     // 登录教程弹窗
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_tutorial)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.lg_video_tutorial_1, platform.displayName),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_video_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_video_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_video_tutorial_4),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_tutorial)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.lg_video_tutorial_1, platform.displayName),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_video_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_video_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_video_tutorial_4),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
+
 
     // 手动输入 Cookie 弹窗
-    if (showCookieDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
-            title = { Text(stringResource(R.string.lg_manual_cookie)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.lg_video_cookie_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = cookieInput,
-                        onValueChange = { cookieInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) },
-                        minLines = 4,
-                        maxLines = 8
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSavingManual = true
-                            val saved = viewModel.save(platform, normalizePastedCookie(cookieInput), newAccount) != null
-                            isSavingManual = false
-                            if (saved) {
-                                SnackbarController.show(AppStrings.get(R.string.lg_login_success))
-                                showCookieDialog = false
-                                onSaved()
-                            } else {
-                                SnackbarController.show(AppStrings.get(R.string.lg_cookie_invalid_expired))
-                            }
-                        }
-                    },
-                    enabled = cookieInput.isNotBlank() && !isSavingManual
-                ) {
-                    if (isSavingManual) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(stringResource(R.string.lg_save))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { if (!isSavingManual) showCookieDialog = false },
-                    enabled = !isSavingManual
-                ) { Text(stringResource(R.string.lg_cancel)) }
+    YunXGlassAlertDialog(
+        visible = showCookieDialog,
+        onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
+        title = { Text(stringResource(R.string.lg_manual_cookie)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.lg_video_cookie_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = cookieInput,
+                    onValueChange = { cookieInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) },
+                    minLines = 4,
+                    maxLines = 8
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.lg_cancel),
+                onClick = { if (!isSavingManual) showCookieDialog = false },
+                enabled = !isSavingManual,
+            ),
+            alertButton(
+                label = stringResource(R.string.lg_save),
+                onClick = {
+                    scope.launch {
+                        isSavingManual = true
+                        val saved = viewModel.save(platform, normalizePastedCookie(cookieInput), newAccount) != null
+                        isSavingManual = false
+                        if (saved) {
+                            SnackbarController.show(AppStrings.get(R.string.lg_login_success))
+                            showCookieDialog = false
+                            onSaved()
+                        } else {
+                            SnackbarController.show(AppStrings.get(R.string.lg_cookie_invalid_expired))
+                        }
+                    }
+                },
+                enabled = cookieInput.isNotBlank() && !isSavingManual,
+            ),
+        ))
+
 }
 
 /**

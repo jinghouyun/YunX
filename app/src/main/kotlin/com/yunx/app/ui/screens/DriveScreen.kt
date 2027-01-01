@@ -126,6 +126,7 @@ import com.yunx.app.ui.theme.effectsDefault
 import com.yunx.app.ui.theme.effectsFast
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
+import com.yunx.app.ui.components.alertButton
 
 /**
  * 网盘账号展示模型。
@@ -1246,8 +1247,10 @@ private fun DriveSortDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.csb_drive_done)) }
-        }
-    )
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.csb_drive_done),
+                onClick = onDismiss,
+            ),
+        ))
 }

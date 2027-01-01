@@ -61,6 +61,8 @@ import com.yunx.app.data.network.BaiduP2pSpec
 import com.yunx.app.data.network.model.DownloadLink
 import com.yunx.app.ui.SnackbarController
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 下载直链弹窗：展示文件名与直链（长按直链复制），支持「开始下载」（分片多线程下载）。
@@ -156,24 +158,16 @@ fun DownloadLinkDialog(
                 SnackbarHost(hostState = snackbarHostState)
             }
         },
-        confirmButton = {
-            Button(
-                onClick = { onDownload() }
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Download,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(stringResource(R.string.sh_start_download))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.sh_close))
-            }
-        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_close),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.sh_start_download),
+                onClick = { onDownload() },
+            ),
+        ),
         modifier = modifier
     )
 }

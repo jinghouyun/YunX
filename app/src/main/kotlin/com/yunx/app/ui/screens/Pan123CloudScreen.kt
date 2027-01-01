@@ -109,6 +109,7 @@ import com.yunx.app.ui.theme.ListGroupGap
 import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 123 云盘云盘浏览页（参考 139/百度云盘）：
@@ -550,28 +551,28 @@ fun Pan123CloudScreen(
     }
 
     // 操作执行中加载弹窗（下载文件夹/批量下载显示进度）
-    if (viewModel.isOperating) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelDownload() }) {
-                    Text(stringResource(R.string.csb_cloud_interrupt), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            title = { Text(stringResource(R.string.csb_cloud_processing_title)) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunXLoading(modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = viewModel.folderProgress ?: stringResource(R.string.csb_cloud_processing_body),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    YunXGlassAlertDialog(
+        visible = viewModel.isOperating,
+        onDismissRequest = { },
+        buttons = listOf(
+            destructiveAlertButton(
+                label = stringResource(R.string.csb_cloud_interrupt),
+                onClick = { viewModel.cancelDownload() },
+            ),
+        ),
+        title = { Text(stringResource(R.string.csb_cloud_processing_title)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                YunXLoading(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = viewModel.folderProgress ?: stringResource(R.string.csb_cloud_processing_body),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        )
-    }
+        }
+    )
+
 }
 
 

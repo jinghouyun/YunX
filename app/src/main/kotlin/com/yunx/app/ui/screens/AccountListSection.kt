@@ -61,6 +61,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yunx.app.data.db.MultiAccountEntity
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 账号列表（多账号）：同一平台的多个账号、设主账号 / 改备注 / 退出，以及「添加账号」。
@@ -210,61 +213,65 @@ private fun AccountRow(
         }
     }
 
-    if (showRename) {
-        var input by remember(account.id) { mutableStateOf(account.remark) }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRename = false },
-            title = { Text(stringResource(R.string.sh_rename_remark)) },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = input,
-                        onValueChange = { input = it },
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.sh_remark)) },
-                        placeholder = { Text(account.nickname.ifBlank { stringResource(R.string.sh_remark_placeholder) }) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.sh_remark_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRename = false
-                        onRename(account.id, input)
-                    }
-                ) { Text(stringResource(R.string.sh_save)) }
-            },
-            dismissButton = { TextButton(onClick = { showRename = false }) { Text(stringResource(R.string.sh_cancel)) } }
-        )
-    }
+    var input by remember(account.id) { mutableStateOf(account.remark) }
+    YunXGlassAlertDialog(
+        visible = showRename,
+        onDismissRequest = { showRename = false },
+        title = { Text(stringResource(R.string.sh_rename_remark)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { input = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.sh_remark)) },
+                    placeholder = { Text(account.nickname.ifBlank { stringResource(R.string.sh_remark_placeholder) }) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.sh_remark_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_cancel),
+                onClick = { showRename = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.sh_save),
+                onClick = {
+                    showRename = false
+                    onRename(account.id, input)
+                },
+            ),
+        ))
 
-    if (showRemove) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRemove = false },
-            title = { Text(stringResource(R.string.sh_logout_account)) },
-            text = {
-                Text(stringResource(R.string.sh_logout_confirm, displayName))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRemove = false
-                        onRemove(account.id)
-                    }
-                ) {
-                    Text(stringResource(R.string.sh_logout), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { showRemove = false }) { Text(stringResource(R.string.sh_cancel)) } }
-        )
-    }
+
+    YunXGlassAlertDialog(
+        visible = showRemove,
+        onDismissRequest = { showRemove = false },
+        title = { Text(stringResource(R.string.sh_logout_account)) },
+        text = {
+            Text(stringResource(R.string.sh_logout_confirm, displayName))
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.sh_cancel),
+                onClick = { showRemove = false },
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.sh_logout),
+                onClick = {
+                    showRemove = false
+                    onRemove(account.id)
+                },
+            ),
+        ))
+
 }
 
 /** 账号显示名：备注优先，回退昵称，再回退占位文案 */

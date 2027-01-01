@@ -101,6 +101,7 @@ import com.yunx.app.ui.theme.ListGroupGap
 import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 蓝奏云优享版云盘浏览页（镜像 123 云盘页）：
@@ -490,28 +491,28 @@ fun ILanzouCloudScreen(
         )
     }
 
-    if (viewModel.isOperating) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelDownload() }) {
-                    Text(stringResource(R.string.csa_interrupt), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            title = { Text(stringResource(R.string.csa_processing)) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunXLoading(modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = viewModel.folderProgress ?: stringResource(R.string.csa_processing_please_wait),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    YunXGlassAlertDialog(
+        visible = viewModel.isOperating,
+        onDismissRequest = { },
+        buttons = listOf(
+            destructiveAlertButton(
+                label = stringResource(R.string.csa_interrupt),
+                onClick = { viewModel.cancelDownload() },
+            ),
+        ),
+        title = { Text(stringResource(R.string.csa_processing)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                YunXLoading(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = viewModel.folderProgress ?: stringResource(R.string.csa_processing_please_wait),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        )
-    }
+        }
+    )
+
 }
 
 /** 移动目录选择弹窗（独立浏览，不影响主列表） */

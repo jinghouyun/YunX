@@ -89,6 +89,8 @@ import com.yunx.app.ui.viewmodel.Pan123AccountViewModel
 import com.yunx.app.util.AppStrings
 import com.yunx.app.util.DiagnosticLog
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /** 登录方式：0=网页登录（WebView 提取 authorToken）、1=账号密码（原生 sign_in 接口） */
 private const val MODE_WEB = 0
@@ -297,104 +299,96 @@ fun Pan123LoginScreen(
     }
 
     // 登录教程弹窗（网页登录的说明；账号密码模式用不到）
-    if (showTutorial && mode == MODE_WEB) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_tutorial)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.lg_pan123_tutorial_1),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_pan123_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_pan123_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_pan123_tutorial_4),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_pan123_tutorial_5),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) }
+    YunXGlassAlertDialog(
+        visible = showTutorial && mode == MODE_WEB,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_tutorial)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.lg_pan123_tutorial_1),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_pan123_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_pan123_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_pan123_tutorial_4),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_pan123_tutorial_5),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
+
 
     // 手动输入 Token 弹窗
-    if (showTokenDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { if (!isSavingManual) showTokenDialog = false },
-            title = { Text(stringResource(R.string.lg_manual_token)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.lg_pan123_token_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = tokenInput,
-                        onValueChange = { tokenInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.lg_paste_token_hint)) },
-                        minLines = 4,
-                        maxLines = 8
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSavingManual = true
-                            try {
-                                val saved = viewModel.saveToken(tokenInput.trim())
-                                if (saved) {
-                                    SnackbarController.show(AppStrings.get(R.string.lg_login_success))
-                                    showTokenDialog = false
-                                    onSaved()
-                                } else {
-                                    SnackbarController.show(AppStrings.get(R.string.lg_pan123_token_invalid))
-                                }
-                            } finally {
-                                isSavingManual = false
-                            }
-                        }
-                    },
-                    enabled = tokenInput.isNotBlank() && !isSavingManual
-                ) {
-                    if (isSavingManual) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(stringResource(R.string.lg_save))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { if (!isSavingManual) showTokenDialog = false },
-                    enabled = !isSavingManual
-                ) { Text(stringResource(R.string.lg_cancel)) }
+    YunXGlassAlertDialog(
+        visible = showTokenDialog,
+        onDismissRequest = { if (!isSavingManual) showTokenDialog = false },
+        title = { Text(stringResource(R.string.lg_manual_token)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.lg_pan123_token_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.lg_paste_token_hint)) },
+                    minLines = 4,
+                    maxLines = 8
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.lg_cancel),
+                onClick = { if (!isSavingManual) showTokenDialog = false },
+                enabled = !isSavingManual,
+            ),
+            alertButton(
+                label = stringResource(R.string.lg_save),
+                onClick = {
+                    scope.launch {
+                        isSavingManual = true
+                        try {
+                            val saved = viewModel.saveToken(tokenInput.trim())
+                            if (saved) {
+                                SnackbarController.show(AppStrings.get(R.string.lg_login_success))
+                                showTokenDialog = false
+                                onSaved()
+                            } else {
+                                SnackbarController.show(AppStrings.get(R.string.lg_pan123_token_invalid))
+                            }
+                        } finally {
+                            isSavingManual = false
+                        }
+                    }
+                },
+                enabled = tokenInput.isNotBlank() && !isSavingManual,
+            ),
+        ))
+
 }
 
 /**

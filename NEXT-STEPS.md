@@ -84,3 +84,11 @@
 - 2027-01-01：阶段 2（顶栏/导航栏/侧栏 + 设置分区 + 3 个弹窗）→ SUCCESS（4m32s）
 - 2027-01-01：阶段 3（ThemeScreen 玻璃卡片 + UpdateSheet 换 GlasmioBottomSheet）→ SUCCESS（3m04s）
 - 2027-01-01：阶段 4（滑块预览不落盘 + 文案拆到 strings_glass.xml）→ SUCCESS（3m16s）
+- 2027-01-01：可选项轮（按钮统一 → 首次全量 13m14s；弹窗 visible 常驻 → 增量 3m49s）→ SUCCESS，产物 `app/build/outputs/apk/debug/app-debug.apk`（187MB）
+
+### 0.3 可选项收尾（2027-01-01 第二轮，编译通过）
+
+- **弹窗按钮统一**：`GlassDialogs.kt` 的 `YunXGlassAlertDialog` 新增 `buttons: List<GlasmioAlertButtonSpec> = emptyList()`，透传给 `GlasmioAlertDialog`；空列表时回退旧 `dismissButton/confirmButton` Row（ResolveScreen / SettingsScreen 两处无按钮加载弹窗走回退）。新增工厂 `alertButton / cancelAlertButton / destructiveAlertButton`。77 处调用中 75 处迁到胶囊按钮（2 处无按钮），原 `TextButton/Button` 的图标与保存中转圈被省略，仅保留文案与 `enabled`。
+- **弹窗退场动画**：54 处 `if (cond) { YunXGlassAlertDialog(...) }` 改为常驻挂载 + `visible = cond`（Glasmio 退出动画生效），外层局部 `val` 声明一并提升；DownloadSettingsScreen 的 `options` 重名改为 `retryOptions`。仍未改（保留 `if`/`?.let` 守卫或函数式包装、无退场动画）：`HistoryScreen.pendingDeleteIds`、`MultiAccountDownloadScreen.pendingRisk`、`ResolveScreen.removing`、`DownloadSettingsScreen.speedDialog`，以及 BookmarkScreen/CloudFileSheets/DownloadEngineScreen/DownloadScreen/DownloadSettingsScreen/DriveScreen/SettingsScreen/DownloadLinkDialog/AnnouncementScreen 内以 `@Composable fun XxxDialog(...)` 包装的弹窗（依赖非空 payload，需改签名）。
+- **GlasmioTopBar**：按交接单“有意未做”，未替换。
+- **构建环境补充**：本机 `JAVA_HOME=/home/user/.local/jdk-21.0.13.1+2`（非 `jdk-21`）；`build-apk.sh` 里 `YUNX_USE_MIRROR=false` 首次拉依赖极慢，直接 `sh ./gradlew :app:assembleDebug` 走 settings 里的 aliyun 镜像即可；JDK 需信任环境 CA（`/home/user/.local/android-truststore.jks`，`JAVA_TOOL_OPTIONS` 指定）；SDK license 已写入 `/home/user/.local/android-sdk/licenses/`。

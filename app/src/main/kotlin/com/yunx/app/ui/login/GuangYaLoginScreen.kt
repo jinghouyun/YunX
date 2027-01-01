@@ -80,6 +80,7 @@ import com.yunx.app.ui.viewmodel.GuangYaAccountViewModel
 import com.yunx.app.util.AppStrings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
 
 /** 验证码重发倒计时（秒），与迅雷短信流程保持同一观感。 */
 private const val SMS_COUNTDOWN_SECONDS = 60
@@ -381,32 +382,34 @@ fun GuangYaLoginScreen(
         }
     }
 
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_instructions)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.lg_guangya_tutorial_1), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.lg_guangya_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        stringResource(R.string.lg_guangya_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        stringResource(R.string.lg_guangya_tutorial_4),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_instructions)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.lg_guangya_tutorial_1), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.lg_guangya_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    stringResource(R.string.lg_guangya_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    stringResource(R.string.lg_guangya_tutorial_4),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
+
 }

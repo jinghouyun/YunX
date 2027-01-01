@@ -105,6 +105,8 @@ import com.yunx.app.ui.theme.effectsFast
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
 import com.yunx.app.util.AppStrings
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /** 「自定义分类」虚拟选项标识（不参与持久化，仅用于弹窗交互） */
 private const val CUSTOM_CATEGORY = "__custom__"
@@ -540,9 +542,13 @@ private fun AddBookmarkDialog(
                 }
             }
         },
-        confirmButton = {
-            Button(
-                enabled = link.isNotBlank() && !(isCustom && customCategory.isBlank()),
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.rs_bookmark),
                 onClick = {
                     onConfirm(
                         link.trim(),
@@ -550,13 +556,10 @@ private fun AddBookmarkDialog(
                         if (isCustom) customCategory.trim() else selectedCategory,
                         pwd.trim()
                     )
-                }
-            ) { Text(stringResource(R.string.rs_bookmark)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.rs_cancel)) }
-        }
-    )
+                },
+                enabled = link.isNotBlank() && !(isCustom && customCategory.isBlank()),
+            ),
+        ))
 }
 
 /** 解析详情页「添加至收藏」弹窗：可自定义标题；分类选择含「自定义」选项，点击后展开输入框 */
@@ -632,21 +635,22 @@ internal fun AddToBookmarkDialog(
                 }
             }
         },
-        confirmButton = {
-            Button(
-                enabled = !(isCustom && customCategory.isBlank()),
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.rs_bookmark),
                 onClick = {
                     onConfirm(
                         titleInput.trim(),
                         if (isCustom) customCategory.trim() else selectedCategory
                     )
-                }
-            ) { Text(stringResource(R.string.rs_bookmark)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.rs_cancel)) }
-        }
-    )
+                },
+                enabled = !(isCustom && customCategory.isBlank()),
+            ),
+        ))
 }
 
 /** 修改分类弹窗 */
@@ -717,18 +721,19 @@ private fun EditCategoryDialog(
                 }
             }
         },
-        confirmButton = {
-            Button(
-                enabled = !(isCustom && customCategory.isBlank()),
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.rs_confirm),
                 onClick = {
                     onConfirm(if (isCustom) customCategory.trim() else selectedCategory)
-                }
-            ) { Text(stringResource(R.string.rs_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.rs_cancel)) }
-        }
-    )
+                },
+                enabled = !(isCustom && customCategory.isBlank()),
+            ),
+        ))
 }
 
 /** 长按操作菜单 */
@@ -806,11 +811,12 @@ private fun BookmarkMenuDialog(
                 }
             }
         },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.rs_cancel)) }
-        }
-    )
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = onDismiss,
+            ),
+        ))
 }
 
 /** 自定义主页快捷方式色块文字（留空 = 恢复自动取标题前几个字） */
@@ -844,13 +850,16 @@ private fun HomeLabelDialog(
                 )
             }
         },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(text) }) { Text(stringResource(R.string.rs_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.rs_cancel)) }
-        }
-    )
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.rs_save),
+                onClick = { onConfirm(text) },
+            ),
+        ))
 }
 
 /** 平台枚举名 → 展示名 */

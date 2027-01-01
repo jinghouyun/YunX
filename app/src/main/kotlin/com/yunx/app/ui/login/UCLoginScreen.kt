@@ -74,6 +74,8 @@ import com.yunx.app.ui.components.YunXWavyLoading
 import com.yunx.app.util.AppStrings
 import com.yunx.app.util.DiagnosticLog
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * UC 网盘登录页：WebView 登录 + 自动登录检测（登录完成自动提取 Cookie 并登录，右上角「保存」保留作手动兜底）
@@ -199,63 +201,68 @@ fun UCLoginScreen(
         }
     }
 
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_tutorial)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.lg_uc_tutorial_1), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.lg_uc_tutorial_2), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.lg_uc_tutorial_3), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.lg_uc_tutorial_4), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            },
-            confirmButton = { TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) } }
-        )
-    }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_tutorial)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.lg_uc_tutorial_1), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.lg_uc_tutorial_2), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.lg_uc_tutorial_3), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.lg_uc_tutorial_4), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
 
-    if (showCookieDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
-            title = { Text(stringResource(R.string.lg_manual_cookie)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.lg_uc_cookie_hint),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = cookieInput, onValueChange = { cookieInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) }, minLines = 4, maxLines = 8
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSavingManual = true
-                            val saved = viewModel.saveUCAccount(cookieInput.trim())
-                            isSavingManual = false
-                            if (saved) {
-                                SnackbarController.show(AppStrings.get(R.string.lg_login_success))
-                                showCookieDialog = false
-                                onSaved()
-                            } else {
-                                SnackbarController.show(AppStrings.get(R.string.lg_uc_cookie_invalid))
-                            }
+
+    YunXGlassAlertDialog(
+        visible = showCookieDialog,
+        onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
+        title = { Text(stringResource(R.string.lg_manual_cookie)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.lg_uc_cookie_hint),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = cookieInput, onValueChange = { cookieInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) }, minLines = 4, maxLines = 8
+                )
+            }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.lg_cancel),
+                onClick = { if (!isSavingManual) showCookieDialog = false },
+                enabled = !isSavingManual,
+            ),
+            alertButton(
+                label = stringResource(R.string.lg_save),
+                onClick = {
+                    scope.launch {
+                        isSavingManual = true
+                        val saved = viewModel.saveUCAccount(cookieInput.trim())
+                        isSavingManual = false
+                        if (saved) {
+                            SnackbarController.show(AppStrings.get(R.string.lg_login_success))
+                            showCookieDialog = false
+                            onSaved()
+                        } else {
+                            SnackbarController.show(AppStrings.get(R.string.lg_uc_cookie_invalid))
                         }
-                    },
-                    enabled = cookieInput.isNotBlank() && !isSavingManual
-                ) {
-                    if (isSavingManual) { CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp) }
-                    else { Text(stringResource(R.string.lg_save)) }
-                }
-            },
-            dismissButton = { TextButton(onClick = { if (!isSavingManual) showCookieDialog = false }, enabled = !isSavingManual) { Text(stringResource(R.string.lg_cancel)) } }
-        )
-    }
+                    }
+                },
+                enabled = cookieInput.isNotBlank() && !isSavingManual,
+            ),
+        ))
+
 }

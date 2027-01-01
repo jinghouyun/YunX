@@ -146,6 +146,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /** 百度非会员限速阈值：>300MB 提示 */
 private const val BAIDU_LIMIT_BYTES = 300L * 1024 * 1024
@@ -543,71 +546,70 @@ fun ShareDetailScreen(
     }
 
     // 百度 >300MB 限速提示弹窗（解析页百度分享下载，可勾选不再显示）
-    if (showBaiduLimitDialog) {
-        var neverShow by remember { mutableStateOf(baiduLimitDismissed) }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showBaiduLimitDialog = false },
-            title = { Text(stringResource(R.string.rs_large_file_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var neverShow by remember { mutableStateOf(baiduLimitDismissed) }
+    YunXGlassAlertDialog(
+        visible = showBaiduLimitDialog,
+        onDismissRequest = { showBaiduLimitDialog = false },
+        title = { Text(stringResource(R.string.rs_large_file_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.rs_baidu_limit_message),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.rs_baidu_limit_message),
+                        stringResource(R.string.rs_dont_show_again),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.rs_dont_show_again),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showBaiduLimitDialog = false
-                        baiduSettings.baiduLimitHintDismissed = neverShow
-                        baiduLimitDismissed = neverShow
-                        pendingBaiduAction?.invoke()
-                        pendingBaiduAction = null
-                    }
-                ) { Text(stringResource(R.string.rs_continue_download)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBaiduLimitDialog = false }) {
-                    Text(stringResource(R.string.rs_cancel))
                 }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = { showBaiduLimitDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.rs_continue_download),
+                onClick = {
+                    showBaiduLimitDialog = false
+                    baiduSettings.baiduLimitHintDismissed = neverShow
+                    baiduLimitDismissed = neverShow
+                    pendingBaiduAction?.invoke()
+                    pendingBaiduAction = null
+                },
+            ),
+        ))
+
 
     // 批量处理中：加载弹窗（批量下载显示获取进度，如 "正在获取下载链接 2/5"；可中断）
-    if (viewModel.isBatchWorking) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelBatch() }) {
-                    Text(stringResource(R.string.rs_interrupt), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            title = { Text(stringResource(R.string.rs_batch_processing)) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunXLoading(modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = viewModel.batchProgress?.let {
-                            stringResource(R.string.rs_fetching_link_progress, it)
-                        } ?: stringResource(R.string.rs_batch_processing_wait),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    YunXGlassAlertDialog(
+        visible = viewModel.isBatchWorking,
+        onDismissRequest = { },
+        buttons = listOf(
+            destructiveAlertButton(
+                label = stringResource(R.string.rs_interrupt),
+                onClick = { viewModel.cancelBatch() },
+            ),
+        ),
+        title = { Text(stringResource(R.string.rs_batch_processing)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                YunXLoading(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = viewModel.batchProgress?.let {
+                        stringResource(R.string.rs_fetching_link_progress, it)
+                    } ?: stringResource(R.string.rs_batch_processing_wait),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        )
-    }
+        }
+    )
+
 
     // 添加至收藏弹窗（当前分享链接，支持自定义标题与分类）
     if (showAddBookmark) {

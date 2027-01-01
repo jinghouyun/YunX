@@ -111,6 +111,9 @@ import com.yunx.app.ui.theme.ListGroupGap
 import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /** 百度非会员限速阈值：>300MB 提示 */
 private const val BAIDU_LIMIT_BYTES = 300L * 1024 * 1024
@@ -580,64 +583,65 @@ fun BaiduCloudScreen(
     }
 
     // 操作执行中加载弹窗（下载文件夹/批量下载显示进度）
-    if (viewModel.isOperating) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { viewModel.cancelDownload() }) {
-                    Text(stringResource(R.string.csa_interrupt), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            title = { Text(stringResource(R.string.csa_processing)) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunXLoading(modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = viewModel.folderProgress ?: stringResource(R.string.csa_processing_please_wait),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    YunXGlassAlertDialog(
+        visible = viewModel.isOperating,
+        onDismissRequest = { },
+        buttons = listOf(
+            destructiveAlertButton(
+                label = stringResource(R.string.csa_interrupt),
+                onClick = { viewModel.cancelDownload() },
+            ),
+        ),
+        title = { Text(stringResource(R.string.csa_processing)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                YunXLoading(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = viewModel.folderProgress ?: stringResource(R.string.csa_processing_please_wait),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        )
-    }
+        }
+    )
+
 
     // 百度非会员 >300MB 限速提示弹窗（可勾选不再显示）
-    if (showBaiduLimitDialog) {
-        var neverShow by remember { mutableStateOf(limitHintDismissed) }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showBaiduLimitDialog = false },
-            title = { Text(stringResource(R.string.csa_baidu_limit_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = stringResource(R.string.csa_baidu_limit_message),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.csa_do_not_show_again), style = MaterialTheme.typography.bodyMedium)
-                    }
+    var neverShow by remember { mutableStateOf(limitHintDismissed) }
+    YunXGlassAlertDialog(
+        visible = showBaiduLimitDialog,
+        onDismissRequest = { showBaiduLimitDialog = false },
+        title = { Text(stringResource(R.string.csa_baidu_limit_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.csa_baidu_limit_message),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.csa_do_not_show_again), style = MaterialTheme.typography.bodyMedium)
                 }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showBaiduLimitDialog = false
-                        settingsRepo.baiduLimitHintDismissed = neverShow
-                        limitHintDismissed = neverShow
-                        pendingBaiduDownload?.invoke()
-                        pendingBaiduDownload = null
-                    }
-                ) { Text(stringResource(R.string.csa_continue_download)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBaiduLimitDialog = false }) { Text(stringResource(R.string.csa_cancel)) }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.csa_cancel),
+                onClick = { showBaiduLimitDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.csa_continue_download),
+                onClick = {
+                    showBaiduLimitDialog = false
+                    settingsRepo.baiduLimitHintDismissed = neverShow
+                    limitHintDismissed = neverShow
+                    pendingBaiduDownload?.invoke()
+                    pendingBaiduDownload = null
+                },
+            ),
+        ))
+
 }
 
 

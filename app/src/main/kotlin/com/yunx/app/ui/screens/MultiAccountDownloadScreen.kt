@@ -70,6 +70,8 @@ import com.yunx.app.ui.theme.ListGroupGap
 import com.yunx.app.ui.theme.ListGroupPos
 import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.util.AppStrings
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 「多账号下载」设置子页：两个**实验性**开关。
@@ -207,8 +209,13 @@ fun MultiAccountDownloadScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             onDismissRequest = { pendingRisk = null },
             title = { Text(stringResource(risk.titleRes)) },
             text = { Text(stringResource(risk.messageRes)) },
-            confirmButton = {
-                TextButton(
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.action_cancel),
+                    onClick = { pendingRisk = null },
+                ),
+                destructiveAlertButton(
+                    label = stringResource(R.string.dl_confirm_enable),
                     onClick = {
                         when (risk) {
                             SwitchRisk.MULTI_ACCOUNT -> {
@@ -223,17 +230,9 @@ fun MultiAccountDownloadScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                             }
                         }
                         pendingRisk = null
-                    }
-                ) {
-                    Text(text = stringResource(R.string.dl_confirm_enable), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingRisk = null }) {
-                    Text(text = stringResource(R.string.action_cancel))
-                }
-            }
-        )
+                    },
+                ),
+            ))
     }
 }
 

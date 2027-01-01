@@ -79,6 +79,8 @@ import com.yunx.app.ui.components.YunXWavyLoading
 import com.yunx.app.util.AppStrings
 import com.yunx.app.util.DiagnosticLog
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 百度网盘登录页：
@@ -241,145 +243,137 @@ fun BaiduLoginScreen(
     }
 
     // 风控温馨提示弹窗（进入登录页优先展示）：勾选「已阅读」后才能继续
-    if (showRiskDialog) {
-        YunXGlassAlertDialog(
-            // 不允许点外部/返回键关掉：这是使用前必须确认的前置提示
-            onDismissRequest = {},
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_baidu_risk_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(R.string.lg_baidu_risk_1),
-                        style = MaterialTheme.typography.bodyMedium
+    YunXGlassAlertDialog(
+        visible = showRiskDialog,
+        // 不允许点外部/返回键关掉：这是使用前必须确认的前置提示
+        onDismissRequest = {},
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_baidu_risk_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = stringResource(R.string.lg_baidu_risk_1),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_baidu_risk_2),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = stringResource(R.string.lg_baidu_risk_3),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable { riskAcknowledged = !riskAcknowledged }
+                ) {
+                    Checkbox(
+                        checked = riskAcknowledged,
+                        onCheckedChange = { riskAcknowledged = it }
                     )
-                    Text(
-                        text = stringResource(R.string.lg_baidu_risk_2),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_baidu_risk_3),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { riskAcknowledged = !riskAcknowledged }
-                    ) {
-                        Checkbox(
-                            checked = riskAcknowledged,
-                            onCheckedChange = { riskAcknowledged = it }
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.lg_baidu_risk_ack), style = MaterialTheme.typography.bodyMedium)
-                    }
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(stringResource(R.string.lg_baidu_risk_ack), style = MaterialTheme.typography.bodyMedium)
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRiskDialog = false
-                        showTutorial = true
-                    },
-                    enabled = riskAcknowledged
-                ) { Text(stringResource(R.string.lg_continue)) }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_continue),
+                onClick = {
+                    showRiskDialog = false
+                    showTutorial = true
+                },
+                enabled = riskAcknowledged,
+            ),
+        ))
+
 
     // 登录教程弹窗
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_tutorial)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.lg_baidu_tutorial_1),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_baidu_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_baidu_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_baidu_tutorial_4),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_tutorial)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.lg_baidu_tutorial_1),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_baidu_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_baidu_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_baidu_tutorial_4),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
+
 
     // 手动输入 Cookie 弹窗
-    if (showCookieDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
-            title = { Text(stringResource(R.string.lg_manual_cookie)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.lg_baidu_cookie_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = cookieInput,
-                        onValueChange = { cookieInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) },
-                        minLines = 4,
-                        maxLines = 8
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSavingManual = true
-                            val saved = viewModel.saveBaiduAccount(cookieInput.trim())
-                            isSavingManual = false
-                            if (saved) {
-                                SnackbarController.show(AppStrings.get(R.string.lg_login_success))
-                                showCookieDialog = false
-                                onSaved()
-                            } else {
-                                SnackbarController.show(AppStrings.get(R.string.lg_baidu_cookie_invalid))
-                            }
-                        }
-                    },
-                    enabled = cookieInput.isNotBlank() && !isSavingManual
-                ) {
-                    if (isSavingManual) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(stringResource(R.string.lg_save))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { if (!isSavingManual) showCookieDialog = false },
-                    enabled = !isSavingManual
-                ) { Text(stringResource(R.string.lg_cancel)) }
+    YunXGlassAlertDialog(
+        visible = showCookieDialog,
+        onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
+        title = { Text(stringResource(R.string.lg_manual_cookie)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.lg_baidu_cookie_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = cookieInput,
+                    onValueChange = { cookieInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.lg_paste_cookie_hint)) },
+                    minLines = 4,
+                    maxLines = 8
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.lg_cancel),
+                onClick = { if (!isSavingManual) showCookieDialog = false },
+                enabled = !isSavingManual,
+            ),
+            alertButton(
+                label = stringResource(R.string.lg_save),
+                onClick = {
+                    scope.launch {
+                        isSavingManual = true
+                        val saved = viewModel.saveBaiduAccount(cookieInput.trim())
+                        isSavingManual = false
+                        if (saved) {
+                            SnackbarController.show(AppStrings.get(R.string.lg_login_success))
+                            showCookieDialog = false
+                            onSaved()
+                        } else {
+                            SnackbarController.show(AppStrings.get(R.string.lg_baidu_cookie_invalid))
+                        }
+                    }
+                },
+                enabled = cookieInput.isNotBlank() && !isSavingManual,
+            ),
+        ))
+
 }
 
 /**

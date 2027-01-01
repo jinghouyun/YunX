@@ -131,6 +131,8 @@ import com.yunx.app.ui.theme.effectsFast
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
 import com.yunx.app.util.AppStrings
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 解析页：输入分享链接与提取码 → 解析 → 展示分享详情 → 获取下载直链。
@@ -500,23 +502,23 @@ fun ResolveScreen(
     }
 
     // 获取下载直链加载弹窗（转存/取链需要时间，避免无反馈）
-    if (viewModel.isFetchingDownloadLink) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { },
-            confirmButton = { },
-            title = { Text(stringResource(R.string.rs_fetch_link_title)) },
-            text = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    YunXLoading(modifier = Modifier.size(24.dp))
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = stringResource(R.string.rs_fetching_link_wait),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+    YunXGlassAlertDialog(
+        visible = viewModel.isFetchingDownloadLink,
+        onDismissRequest = { },
+        confirmButton = { },
+        title = { Text(stringResource(R.string.rs_fetch_link_title)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                YunXLoading(modifier = Modifier.size(24.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.rs_fetching_link_wait),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
-        )
-    }
+        }
+    )
+
 
     // 下载直链弹窗
     downloadLink?.let { link ->
@@ -753,22 +755,19 @@ private fun HomeShortcutsSection(
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
-            confirmButton = {
-                TextButton(
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.rs_cancel),
+                    onClick = { removing = null },
+                ),
+                destructiveAlertButton(
+                    label = stringResource(R.string.rs_remove),
                     onClick = {
                         onRemove(bookmark)
                         removing = null
-                    }
-                ) {
-                    Text(text = stringResource(R.string.rs_remove), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }) {
-                    Text(text = stringResource(R.string.rs_cancel))
-                }
-            }
-        )
+                    },
+                ),
+            ))
     }
 }
 

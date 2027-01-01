@@ -123,6 +123,8 @@ import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
 import com.yunx.app.util.AppStrings
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /** 文件操作菜单类型（FileActionSheet 内切换） */
 private enum class ActionStep { MENU, MOVE, SHARE, RENAME, DELETE }
@@ -372,18 +374,17 @@ internal fun CreateFolderDialog(
                 )
             }
         },
-        confirmButton = {
-            TextButton(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.csa_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.csa_create),
                 onClick = { onConfirm(name.trim()) },
-                enabled = error == null
-            ) {
-                Text(stringResource(R.string.csa_create))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.csa_cancel)) }
-        }
-    )
+                enabled = error == null,
+            ),
+        ))
 }
 
 /** 操作菜单主界面 */
@@ -1004,23 +1005,20 @@ internal fun ShareResultDialog(
                 SnackbarHost(hostState = snackbarHostState)
             }
         },
-        confirmButton = {
-            TextButton(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.csa_done),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.csa_copy_all),
                 onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("share_text", shareText))
                     SnackbarController.show(shareTextCopiedMessage)
-                }
-            ) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.csa_copy_all))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.csa_done)) }
-        }
-    )
+                },
+            ),
+        ))
 }
 
 /** 步骤头部：返回按钮 + 标题 + 副标题（六大网盘页的移动步骤与解析页转存步骤都用它，故为 internal） */
@@ -1310,10 +1308,11 @@ internal fun UploadProgressDialog(progress: UploadProgress, onCancel: () -> Unit
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onCancel, enabled = !progress.cancelling) {
-                Text(if (progress.cancelling) stringResource(R.string.csa_cancelling) else stringResource(R.string.csa_cancel))
-            }
-        }
-    )
+        buttons = listOf(
+            cancelAlertButton(
+                label = if (progress.cancelling) stringResource(R.string.csa_cancelling) else stringResource(R.string.csa_cancel),
+                onClick = onCancel,
+                enabled = !progress.cancelling,
+            ),
+        ))
 }

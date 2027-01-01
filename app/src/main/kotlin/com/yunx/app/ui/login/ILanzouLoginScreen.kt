@@ -73,6 +73,7 @@ import com.yunx.app.ui.rememberGlobalSnackbarHostState
 import com.yunx.app.ui.viewmodel.ILanzouAccountViewModel
 import com.yunx.app.util.AppStrings
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
 
 /**
  * 蓝奏云优享版登录页（账号密码登录，文档 §2.2）：获取设备标识 uuid → /unproved/login 换 appToken。
@@ -208,26 +209,30 @@ fun ILanzouLoginScreen(
         }
     }
 
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_login_instructions)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.lg_ilanzou_tutorial_1), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.lg_ilanzou_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        stringResource(R.string.lg_ilanzou_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = { TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) } }
-        )
-    }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_login_instructions)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.lg_ilanzou_tutorial_1), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.lg_ilanzou_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    stringResource(R.string.lg_ilanzou_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
+
 }

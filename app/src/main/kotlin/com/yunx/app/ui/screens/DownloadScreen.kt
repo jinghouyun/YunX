@@ -127,6 +127,9 @@ import com.yunx.app.ui.theme.effectsFast
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
 import java.io.File
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 /**
  * 下载页：任务列表（分片多线程下载 / 断点续传）、进度展示、暂停/继续/删除/打开。
@@ -340,82 +343,80 @@ fun DownloadScreen(
     }
 
     // 删除全部任务二次确认（可选同时删除本地文件）
-    if (showDeleteAllConfirm) {
-        var deleteAllLocal by remember { mutableStateOf(false) }
-        // 只要库里记着已保存的文件路径就给「同时删除」选项：历史上「完成瞬间被暂停」
-        // 会把任务写成 PAUSED，此时文件已在下载目录里，旧的 COMPLETED 判断会让它删不掉（issue #245）
-        val hasCompletedFile = tasks.any { it.savePath.isNotBlank() }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showDeleteAllConfirm = false },
-            title = { Text(stringResource(R.string.dl_delete_all_title)) },
-            text = {
-                // 横屏/小屏时内容超高可滚动，避免按钮被挤出屏幕
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.dl_delete_all_message),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    if (hasCompletedFile) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                // 整行可点：只让复选框可点则命中范围太小（行内自带 48dp 最小触摸目标）
-                                .clip(RoundedCornerShape(10.dp))
-                                .toggleable(
-                                    value = deleteAllLocal,
-                                    role = Role.Checkbox,
-                                    onValueChange = { deleteAllLocal = it }
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
+    var deleteAllLocal by remember { mutableStateOf(false) }
+    // 只要库里记着已保存的文件路径就给「同时删除」选项：历史上「完成瞬间被暂停」
+    // 会把任务写成 PAUSED，此时文件已在下载目录里，旧的 COMPLETED 判断会让它删不掉（issue #245）
+    val hasCompletedFile = tasks.any { it.savePath.isNotBlank() }
+    YunXGlassAlertDialog(
+        visible = showDeleteAllConfirm,
+        onDismissRequest = { showDeleteAllConfirm = false },
+        title = { Text(stringResource(R.string.dl_delete_all_title)) },
+        text = {
+            // 横屏/小屏时内容超高可滚动，避免按钮被挤出屏幕
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.dl_delete_all_message),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                if (hasCompletedFile) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // 整行可点：只让复选框可点则命中范围太小（行内自带 48dp 最小触摸目标）
+                            .clip(RoundedCornerShape(10.dp))
+                            .toggleable(
+                                value = deleteAllLocal,
+                                role = Role.Checkbox,
+                                onValueChange = { deleteAllLocal = it }
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // 48dp 容器补回最小触摸目标的尺寸：onCheckedChange = null 的复选框不再自带
+                        // 那层 48dp 内边距，直接放会让图标和整行都变矮（视觉上「复选框变小了」）
+                        Box(
+                            modifier = Modifier.size(48.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            // 48dp 容器补回最小触摸目标的尺寸：onCheckedChange = null 的复选框不再自带
-                            // 那层 48dp 内边距，直接放会让图标和整行都变矮（视觉上「复选框变小了」）
-                            Box(
-                                modifier = Modifier.size(48.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Checkbox(
-                                    checked = deleteAllLocal,
-                                    // null = 只作展示，点击统一由整行处理，避免两处各响应一次
-                                    onCheckedChange = null
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.dl_delete_local_file),
-                                style = MaterialTheme.typography.bodyMedium
+                            Checkbox(
+                                checked = deleteAllLocal,
+                                // null = 只作展示，点击统一由整行处理，避免两处各响应一次
+                                onCheckedChange = null
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.dl_delete_all_local_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.dl_delete_local_file),
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteAllConfirm = false
-                        viewModel.removeAll(deleteAllLocal)
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
+                    Text(
+                        text = stringResource(R.string.dl_delete_all_local_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                ) { Text(stringResource(R.string.dl_delete_all_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteAllConfirm = false }) { Text(stringResource(R.string.action_cancel)) }
+                }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showDeleteAllConfirm = false },
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.dl_delete_all_confirm),
+                onClick = {
+                    showDeleteAllConfirm = false
+                    viewModel.removeAll(deleteAllLocal)
+                },
+            ),
+        ))
+
 }
 
 /** 批量操作栏：全部暂停 / 全部开始 / 删除全部（Material3 紧凑按钮，无可用操作时禁用） */
@@ -536,18 +537,16 @@ private fun DeleteConfirmDialog(
                 )
             }
         },
-        confirmButton = {
-            Button(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.dl_delete),
                 onClick = { onConfirm(deleteLocal) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error
-                )
-            ) { Text(stringResource(R.string.dl_delete)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
+            ),
+        ))
 }
 
 @Composable
@@ -904,65 +903,67 @@ private fun DownloadSubTaskRow(
         }
 
         // 长按任务行弹出操作菜单（复制直链 / 重新下载 / 删除）
-        if (showMenu) {
-            YunXGlassAlertDialog(
-                onDismissRequest = { showMenu = false },
-                title = {
-                    Text(
-                        text = displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                text = {
-                    Column {
-                        // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
-                        //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
-                        if (!BaiduP2pSpec.isP2p(task.url)) {
-                            TextButton(onClick = {
-                                showMenu = false
-                                copyToClipboard(context, task.url)
-                                SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
-                            }) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.dl_copy_url))
-                            }
-                        }
+        YunXGlassAlertDialog(
+            visible = showMenu,
+            onDismissRequest = { showMenu = false },
+            title = {
+                Text(
+                    text = displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            text = {
+                Column {
+                    // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
+                    //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
+                    if (!BaiduP2pSpec.isP2p(task.url)) {
                         TextButton(onClick = {
                             showMenu = false
-                            onRedownload()
+                            copyToClipboard(context, task.url)
+                            SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
                         }) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.dl_redownload))
-                        }
-                        TextButton(onClick = {
-                            showMenu = false
-                            onRemove()
-                        }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.dl_delete_task))
-                        }
-                        if (downloadDebug) {
-                            TextButton(onClick = {
-                                showMenu = false
-                                onOpenDebug(task.id)
-                            }) {
-                                Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.dl_debug_info))
-                            }
+                            Text(stringResource(R.string.dl_copy_url))
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showMenu = false }) { Text(stringResource(R.string.action_cancel)) }
+                    TextButton(onClick = {
+                        showMenu = false
+                        onRedownload()
+                    }) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.dl_redownload))
+                    }
+                    TextButton(onClick = {
+                        showMenu = false
+                        onRemove()
+                    }) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.dl_delete_task))
+                    }
+                    if (downloadDebug) {
+                        TextButton(onClick = {
+                            showMenu = false
+                            onOpenDebug(task.id)
+                        }) {
+                            Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.dl_debug_info))
+                        }
+                    }
                 }
-            )
-        }
+            },
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.action_cancel),
+                    onClick = { showMenu = false },
+                ),
+            ))
+    
     }
 }
 
@@ -1183,65 +1184,67 @@ private fun DownloadTaskCard(
         }
 
         // 长按任务卡弹出操作菜单（复制直链 / 重新下载 / 删除）
-        if (showMenu) {
-            YunXGlassAlertDialog(
-                onDismissRequest = { showMenu = false },
-                title = {
-                    Text(
-                        text = task.fileName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                text = {
-                    Column {
-                        // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
-                        //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
-                        if (!BaiduP2pSpec.isP2p(task.url)) {
-                            TextButton(onClick = {
-                                showMenu = false
-                                copyToClipboard(context, task.url)
-                                SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
-                            }) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.dl_copy_url))
-                            }
-                        }
+        YunXGlassAlertDialog(
+            visible = showMenu,
+            onDismissRequest = { showMenu = false },
+            title = {
+                Text(
+                    text = task.fileName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            text = {
+                Column {
+                    // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
+                    //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
+                    if (!BaiduP2pSpec.isP2p(task.url)) {
                         TextButton(onClick = {
                             showMenu = false
-                            onRedownload()
+                            copyToClipboard(context, task.url)
+                            SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
                         }) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.dl_redownload))
-                        }
-                        TextButton(onClick = {
-                            showMenu = false
-                            onRemove()
-                        }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.dl_delete_task))
-                        }
-                        if (downloadDebug) {
-                            TextButton(onClick = {
-                                showMenu = false
-                                onOpenDebug(task.id)
-                            }) {
-                                Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.dl_debug_info))
-                            }
+                            Text(stringResource(R.string.dl_copy_url))
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showMenu = false }) { Text(stringResource(R.string.action_cancel)) }
+                    TextButton(onClick = {
+                        showMenu = false
+                        onRedownload()
+                    }) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.dl_redownload))
+                    }
+                    TextButton(onClick = {
+                        showMenu = false
+                        onRemove()
+                    }) {
+                        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.dl_delete_task))
+                    }
+                    if (downloadDebug) {
+                        TextButton(onClick = {
+                            showMenu = false
+                            onOpenDebug(task.id)
+                        }) {
+                            Icon(Icons.Outlined.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.dl_debug_info))
+                        }
+                    }
                 }
-            )
-        }
+            },
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.action_cancel),
+                    onClick = { showMenu = false },
+                ),
+            ))
+    
     }
 }
 
@@ -1456,15 +1459,14 @@ private fun AddDownloadDialog(
                 )
             }
         },
-        confirmButton = {
-            Button(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.dl_start_download),
                 onClick = { onConfirm(url.trim(), name.trim()) },
-                // 磁力允许留空文件名：真正的名字要等引擎拿到元数据（DownloadManager 会自己兜底）
-                enabled = url.isNotBlank() && (name.isNotBlank() || isMagnet)
-            ) { Text(stringResource(R.string.dl_start_download)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
+            ),
+        ))
 }

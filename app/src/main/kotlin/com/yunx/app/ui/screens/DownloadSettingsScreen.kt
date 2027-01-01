@@ -101,6 +101,8 @@ import com.yunx.app.util.AppStrings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 「下载设置」二级页：并发 / 限速 / 重试 / 取链方式 / 后台与通知 等重项都收在这里，
@@ -399,58 +401,58 @@ fun DownloadSettingsScreen(
     }
 
     // 最大同时下载任务数
-    if (showConcurrencyDialog) {
-        val options = listOf(1, 2, 3, 5, 8)
-        YunXGlassAlertDialog(
-            onDismissRequest = { showConcurrencyDialog = false },
-            title = { Text(stringResource(R.string.dialog_max_tasks_title)) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    options.forEach { v ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = maxConcurrent == v,
-                                onClick = {
-                                    maxConcurrent = v
-                                    settingsRepo.maxConcurrentDownloads = v
-                                    showConcurrencyDialog = false
-                                    // 引擎自己不读这个设置，只在启动时同步一次，所以这里立刻补一次下发
-                                    scope.launch {
-                                        val applied = runCatching {
-                                            withContext(Dispatchers.IO) { GopeedEngine.applyMaxRunning(context) }
-                                        }.getOrNull()
-                                        if (applied == null &&
-                                            GopeedEngine.state.value == GopeedEngine.State.RUNNING
-                                        ) {
-                                            SnackbarController.show(AppStrings.get(R.string.dl_engine_concurrency_apply_failed))
-                                        }
+    val options = listOf(1, 2, 3, 5, 8)
+    YunXGlassAlertDialog(
+        visible = showConcurrencyDialog,
+        onDismissRequest = { showConcurrencyDialog = false },
+        title = { Text(stringResource(R.string.dialog_max_tasks_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                options.forEach { v ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = maxConcurrent == v,
+                            onClick = {
+                                maxConcurrent = v
+                                settingsRepo.maxConcurrentDownloads = v
+                                showConcurrencyDialog = false
+                                // 引擎自己不读这个设置，只在启动时同步一次，所以这里立刻补一次下发
+                                scope.launch {
+                                    val applied = runCatching {
+                                        withContext(Dispatchers.IO) { GopeedEngine.applyMaxRunning(context) }
+                                    }.getOrNull()
+                                    if (applied == null &&
+                                        GopeedEngine.state.value == GopeedEngine.State.RUNNING
+                                    ) {
+                                        SnackbarController.show(AppStrings.get(R.string.dl_engine_concurrency_apply_failed))
                                     }
                                 }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.option_max_tasks, v),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                            }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.option_max_tasks, v),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showConcurrencyDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showConcurrencyDialog = false },
+            ),
+        ))
+
 
     // 下载速度限制：预设档位 + 自定义（KB/s）
     if (showSpeedDialog) {
@@ -523,8 +525,13 @@ fun DownloadSettingsScreen(
                     }
                 }
             },
-            confirmButton = {
-                TextButton(
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.action_cancel),
+                    onClick = { showSpeedDialog = false },
+                ),
+                alertButton(
+                    label = stringResource(R.string.action_confirm),
                     onClick = {
                         if (isCustom) {
                             val kb = customKb.toLongOrNull()?.coerceAtLeast(1L)
@@ -538,94 +545,87 @@ fun DownloadSettingsScreen(
                             settingsRepo.downloadSpeedLimit = v
                         }
                         showSpeedDialog = false
-                    }
-                ) { Text(stringResource(R.string.action_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSpeedDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
-        )
+                    },
+                ),
+            ))
     }
 
     // 失败自动重试次数
-    if (showRetryDialog) {
-        val options = listOf(0, 1, 2, 3, 5, 8, 10)
-        YunXGlassAlertDialog(
-            onDismissRequest = { showRetryDialog = false },
-            title = { Text(stringResource(R.string.dialog_auto_retry_title)) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    options.forEach { v ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = retryCount == v,
-                                onClick = {
-                                    retryCount = v
-                                    settingsRepo.downloadRetryCount = v
-                                    showRetryDialog = false
-                                }
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (v == 0) stringResource(R.string.option_retry_never)
-                                else stringResource(R.string.option_retry_times, v),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+    val retryOptions = listOf(0, 1, 2, 3, 5, 8, 10)
+    YunXGlassAlertDialog(
+        visible = showRetryDialog,
+        onDismissRequest = { showRetryDialog = false },
+        title = { Text(stringResource(R.string.dialog_auto_retry_title)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                retryOptions.forEach { v ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = retryCount == v,
+                            onClick = {
+                                retryCount = v
+                                settingsRepo.downloadRetryCount = v
+                                showRetryDialog = false
+                            }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (v == 0) stringResource(R.string.option_retry_never)
+                            else stringResource(R.string.option_retry_times, v),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showRetryDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showRetryDialog = false },
+            ),
+        ))
+
 
     // 锁屏保持下载：引导加入「忽略电池优化」白名单
-    if (showBatteryDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showBatteryDialog = false },
-            title = { Text(stringResource(R.string.dialog_battery_title)) },
-            text = {
-                Text(
-                    text = stringResource(R.string.dialog_battery_message),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showBatteryDialog = false
-                        runCatching {
-                            context.startActivity(
-                                Intent(
-                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                    Uri.parse("package:${context.packageName}")
-                                )
+    YunXGlassAlertDialog(
+        visible = showBatteryDialog,
+        onDismissRequest = { showBatteryDialog = false },
+        title = { Text(stringResource(R.string.dialog_battery_title)) },
+        text = {
+            Text(
+                text = stringResource(R.string.dialog_battery_message),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_not_now),
+                onClick = { showBatteryDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.action_go_settings),
+                onClick = {
+                    showBatteryDialog = false
+                    runCatching {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:${context.packageName}")
                             )
-                        }
+                        )
                     }
-                ) { Text(stringResource(R.string.action_go_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBatteryDialog = false }) {
-                    Text(stringResource(R.string.action_not_now))
-                }
-            }
-        )
-    }
+                },
+            ),
+        ))
+
 
     if (showBaiduP2pDialog) {
         BaiduP2pSettingsDialog(
@@ -745,8 +745,14 @@ private fun BaiduP2pSettingsDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = {
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.action_confirm),
+                onClick = {
                 onConfirm(
                     editMode,
                     workersText.toIntOrNull()?.coerceIn(1, 32) ?: workers,
@@ -754,14 +760,9 @@ private fun BaiduP2pSettingsDialog(
                     kbpsText.toIntOrNull()?.coerceIn(1, 1_048_576) ?: slowKbps,
                     minRemainText.toIntOrNull()?.coerceIn(0, 4_194_304) ?: minRemainKb
                 )
-            }) { Text(stringResource(R.string.action_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
-    )
+            },
+            ),
+        ))
 }
 
 @Composable

@@ -147,6 +147,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import com.yunx.app.ui.components.cancelAlertButton
+import com.yunx.app.ui.components.destructiveAlertButton
 
 private enum class HistoryFilter { ALL, VIDEO, DRIVE }
 
@@ -452,52 +454,52 @@ internal fun HistoryContent(
             icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
             title = { Text(stringResource(R.string.rs_history_delete_selected_title)) },
             text = { Text(stringResource(R.string.rs_history_delete_selected_message, ids.size)) },
-            confirmButton = {
-                TextButton(
+            buttons = listOf(
+                cancelAlertButton(
+                    label = stringResource(R.string.rs_cancel),
+                    onClick = { pendingDeleteIds = null },
                     enabled = !deletingSelection,
+                ),
+                destructiveAlertButton(
+                    label = stringResource(R.string.rs_delete),
                     onClick = {
                         onDeleteSelected(ids) {
                             pendingDeleteIds = null
                             exitSelection()
                         }
-                    }
-                ) { Text(stringResource(R.string.rs_delete), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(
+                    },
                     enabled = !deletingSelection,
-                    onClick = { pendingDeleteIds = null }
-                ) { Text(stringResource(R.string.rs_cancel)) }
-            }
-        )
+                ),
+            ))
     }
-    if (showClearConfirm) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showClearConfirm = false },
-            icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
-            title = { Text(stringResource(R.string.rs_history_clear_confirm_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.rs_history_clear_confirm_message,
-                        history?.size ?: 0
-                    )
+    YunXGlassAlertDialog(
+        visible = showClearConfirm,
+        onDismissRequest = { showClearConfirm = false },
+        icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
+        title = { Text(stringResource(R.string.rs_history_clear_confirm_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.rs_history_clear_confirm_message,
+                    history?.size ?: 0
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = !deletingSelection,
-                    onClick = {
-                        showClearConfirm = false
-                        onClear()
-                    }
-                ) { Text(stringResource(R.string.rs_history_clear_action), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showClearConfirm = false }) { Text(stringResource(R.string.rs_cancel)) }
-            }
-        )
-    }
+            )
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.rs_cancel),
+                onClick = { showClearConfirm = false },
+            ),
+            destructiveAlertButton(
+                label = stringResource(R.string.rs_history_clear_action),
+                onClick = {
+                    showClearConfirm = false
+                    onClear()
+                },
+                enabled = !deletingSelection,
+            ),
+        ))
+
     addingBookmark?.let { item ->
         AddToBookmarkDialog(
             title = item.displayTitle(),

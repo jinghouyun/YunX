@@ -146,6 +146,8 @@ import com.yunx.app.util.StorageDirs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 可选的下载线程数档位（最高 512，与 `SettingsRepository.MAX_DOWNLOAD_THREADS` 一致）。
@@ -668,284 +670,120 @@ fun SettingsScreen(
 
     // Gopeed 下载目录手输弹窗：SAF 反解不到真实路径（第三方 provider / 选择器不可用）时的兜底。
     // 校验（建目录 + 试写探针）统一交给 GopeedEngine.prepareDownloadDir，失败原文直接提示、不关弹窗。
-    if (showEngineDirDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showEngineDirDialog = false },
-            title = { Text(stringResource(R.string.dialog_engine_dir_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = stringResource(
-                            R.string.dialog_engine_dir_message,
-                            StorageDirs.defaultDownloadPath()
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = engineDirInput,
-                        onValueChange = { engineDirInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.dialog_engine_dir_label)) },
-                        placeholder = { Text(StorageDirs.defaultDownloadPath()) },
-                        singleLine = true
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val dir = runCatching { GopeedEngine.prepareDownloadDir(engineDirInput) }
-                        .getOrElse { e ->
-                            SnackbarController.show(e.message ?: AppStrings.get(R.string.snack_dir_not_writable))
-                            return@TextButton
-                        }
-                    settingsRepo.engineDownloadDir = dir.absolutePath
-                    engineDirPath = dir.absolutePath
-                    showEngineDirDialog = false
-                    SnackbarController.show(AppStrings.get(R.string.snack_gopeed_dir_set, dir.absolutePath))
-                }) {
-                    Text(stringResource(R.string.action_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEngineDirDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
+    YunXGlassAlertDialog(
+        visible = showEngineDirDialog,
+        onDismissRequest = { showEngineDirDialog = false },
+        title = { Text(stringResource(R.string.dialog_engine_dir_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(
+                        R.string.dialog_engine_dir_message,
+                        StorageDirs.defaultDownloadPath()
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = engineDirInput,
+                    onValueChange = { engineDirInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.dialog_engine_dir_label)) },
+                    placeholder = { Text(StorageDirs.defaultDownloadPath()) },
+                    singleLine = true
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showEngineDirDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.action_confirm),
+                onClick = confirm@{
+                val dir = runCatching { GopeedEngine.prepareDownloadDir(engineDirInput) }
+                    .getOrElse { e ->
+                        SnackbarController.show(e.message ?: AppStrings.get(R.string.snack_dir_not_writable))
+                        return@confirm
+                    }
+                settingsRepo.engineDownloadDir = dir.absolutePath
+                engineDirPath = dir.absolutePath
+                showEngineDirDialog = false
+                SnackbarController.show(AppStrings.get(R.string.snack_gopeed_dir_set, dir.absolutePath))
+            },
+            ),
+        ))
+
 
     // 导出日志方式选择弹窗
-    if (showLogDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showLogDialog = false },
-            title = { Text(stringResource(R.string.dialog_log_title)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.dialog_log_choose),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextButton(
-                        onClick = {
-                            showLogDialog = false
-                            scope.launch {
-                                val file = withContext(Dispatchers.IO) { LogExporter.export(context) }
-                                if (file != null && LogExporter.share(context, file)) {
-                                    SnackbarController.show(AppStrings.get(R.string.snack_log_shared))
-                                } else {
-                                    SnackbarController.show(AppStrings.get(R.string.snack_log_export_failed))
-                                }
+    YunXGlassAlertDialog(
+        visible = showLogDialog,
+        onDismissRequest = { showLogDialog = false },
+        title = { Text(stringResource(R.string.dialog_log_title)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.dialog_log_choose),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(
+                    onClick = {
+                        showLogDialog = false
+                        scope.launch {
+                            val file = withContext(Dispatchers.IO) { LogExporter.export(context) }
+                            if (file != null && LogExporter.share(context, file)) {
+                                SnackbarController.show(AppStrings.get(R.string.snack_log_shared))
+                            } else {
+                                SnackbarController.show(AppStrings.get(R.string.snack_log_export_failed))
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.dialog_log_share))
-                    }
-                    TextButton(
-                        onClick = {
-                            showLogDialog = false
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
-                                    LogExporter.saveToDownloads(context)
-                                }
-                                SnackbarController.show(
-                                    if (ok) AppStrings.get(R.string.snack_log_saved)
-                                    else AppStrings.get(R.string.snack_log_save_failed)
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.dialog_log_save))
-                    }
-                    TextButton(
-                        onClick = {
-                            showLogDialog = false
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
-                                    LogExporter.clearLogcat()
-                                }
-                                SnackbarController.show(
-                                    if (ok) AppStrings.get(R.string.snack_log_cleared)
-                                    else AppStrings.get(R.string.snack_log_clear_failed)
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.dialog_log_clear))
-                    }
-                    // 诊断模式开着时额外提供 zip：把 diagnostic_logs 下的分模块日志一次带走
-                    if (settingsRepo.diagnosticMode) {
-                        TextButton(
-                            onClick = {
-                                showLogDialog = false
-                                scope.launch {
-                                    val zip = withContext(Dispatchers.IO) { LogExporter.exportDiagnosticZip(context) }
-                                    if (zip != null && LogExporter.share(context, zip)) {
-                                        SnackbarController.show(AppStrings.get(R.string.snack_diag_log_shared, zip.name))
-                                    } else {
-                                        SnackbarController.show(AppStrings.get(R.string.snack_diag_log_empty))
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.dialog_log_export_zip))
                         }
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.dialog_log_share))
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showLogDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
+                TextButton(
+                    onClick = {
+                        showLogDialog = false
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                LogExporter.saveToDownloads(context)
+                            }
+                            SnackbarController.show(
+                                if (ok) AppStrings.get(R.string.snack_log_saved)
+                                else AppStrings.get(R.string.snack_log_save_failed)
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.dialog_log_save))
                 }
-            }
-        )
-    }
-
-    // 隐藏开发调试菜单（长按「关于云析」打开）
-    if (showDevMenu) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showDevMenu = false },
-            title = { Text(stringResource(R.string.dialog_dev_title)) },
-            text = {
-                Column {
-                    Button(
-                        onClick = {
-                            showDevMenu = false
-                            // 调试用途：直接拿 MainScreen 已获取到的真实 Release 弹出更新弹窗（不再发请求、不比较版本号）
-                            onPreviewUpdateSheet()
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.dialog_dev_show_update)) }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // 诊断模式：开启后 db / crypto / download / webview / network / operation 六个模块
-                    // 的详细日志写进私有目录 diagnostic_logs（按模块分文件），关闭时一行都不写。
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.dialog_dev_diagnostic),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                text = if (diagnosticOn) {
-                                    stringResource(R.string.dialog_dev_diagnostic_on, context.packageName)
-                                } else {
-                                    stringResource(R.string.dialog_dev_diagnostic_off)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                TextButton(
+                    onClick = {
+                        showLogDialog = false
+                        scope.launch {
+                            val ok = withContext(Dispatchers.IO) {
+                                LogExporter.clearLogcat()
+                            }
+                            SnackbarController.show(
+                                if (ok) AppStrings.get(R.string.snack_log_cleared)
+                                else AppStrings.get(R.string.snack_log_clear_failed)
                             )
                         }
-                        Switch(
-                            checked = diagnosticOn,
-                            onCheckedChange = { on ->
-                                diagnosticOn = on
-                                settingsRepo.diagnosticMode = on
-                                // 动态生效：DiagnosticLog.setEnabled 会立刻起/停写线程，关闭时先 flush
-                                DiagnosticLog.setEnabled(context, on)
-                                SnackbarController.show(
-                                    if (on) AppStrings.get(R.string.snack_diagnostic_on)
-                                    else AppStrings.get(R.string.snack_diagnostic_off)
-                                )
-                            }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // 下载调试：开启后按下载任务记录事件流（主要变更 / 错误节点），下载页长按任务可进调试信息页。
-                    // ★ 关闭会清空全部日志，所以不直接关，先弹二次确认（见下方 AlertDialog）。
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                stringResource(R.string.dialog_dev_download_debug),
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                text = if (downloadDebugOn) {
-                                    stringResource(R.string.dialog_dev_download_debug_on)
-                                } else {
-                                    stringResource(R.string.dialog_dev_download_debug_off)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Switch(
-                            checked = downloadDebugOn,
-                            onCheckedChange = { on ->
-                                if (on) {
-                                    downloadDebugOn = true
-                                    ThemeController.setDownloadDebug(context, true)
-                                    DownloadDebugLog.setEnabled(true)
-                                    SnackbarController.show(AppStrings.get(R.string.snack_download_debug_on))
-                                } else {
-                                    // 关闭会清空全部调试日志：先二次确认再真正关闭
-                                    showDisableDownloadDebugConfirm = true
-                                }
-                            }
-                        )
-                    }
-
-                    // 全量 SHA-256 只在「下载调试」开启时才有意义（摘要只写进调试日志），
-                    // 所以调试关着时整行隐藏；关掉下载调试会把它一并强制关闭，下次要手动重新开。
-                    if (downloadDebugOn) {
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // 全量 SHA-256（默认关）：保存文件时顺带算整文件摘要并写进下载调试日志。
-                        // 与合并复用同一遍 IO，所以不额外读盘，只多一点 CPU —— 大文件想省 CPU 就关着。
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.dialog_dev_full_sha),
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
-                                Text(
-                                    text = if (fullShaOn) {
-                                        stringResource(R.string.dialog_dev_full_sha_on)
-                                    } else {
-                                        stringResource(R.string.dialog_dev_full_sha_off)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Switch(
-                                checked = fullShaOn,
-                                onCheckedChange = { on ->
-                                    fullShaOn = on
-                                    settingsRepo.fullFileSha256 = on
-                                    SnackbarController.show(
-                                        if (on) AppStrings.get(R.string.snack_full_sha_on)
-                                        else AppStrings.get(R.string.snack_full_sha_off)
-                                    )
-                                }
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // 导出入口（zip 名 yunx_diagnostic_logs_yyyyMMdd_HHmmss.zip，导出前会先 flush）
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.dialog_log_clear))
+                }
+                // 诊断模式开着时额外提供 zip：把 diagnostic_logs 下的分模块日志一次带走
+                if (settingsRepo.diagnosticMode) {
                     TextButton(
                         onClick = {
-                            showDevMenu = false
+                            showLogDialog = false
                             scope.launch {
                                 val zip = withContext(Dispatchers.IO) { LogExporter.exportDiagnosticZip(context) }
                                 if (zip != null && LogExporter.share(context, zip)) {
@@ -956,153 +794,317 @@ fun SettingsScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text(stringResource(R.string.dialog_log_export_zip)) }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showDevMenu = false }) {
-                    Text(stringResource(R.string.action_close))
+                    ) {
+                        Text(stringResource(R.string.dialog_log_export_zip))
+                    }
                 }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showLogDialog = false },
+            ),
+        ))
+
+
+    // 隐藏开发调试菜单（长按「关于云析」打开）
+    YunXGlassAlertDialog(
+        visible = showDevMenu,
+        onDismissRequest = { showDevMenu = false },
+        title = { Text(stringResource(R.string.dialog_dev_title)) },
+        text = {
+            Column {
+                Button(
+                    onClick = {
+                        showDevMenu = false
+                        // 调试用途：直接拿 MainScreen 已获取到的真实 Release 弹出更新弹窗（不再发请求、不比较版本号）
+                        onPreviewUpdateSheet()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.dialog_dev_show_update)) }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // 诊断模式：开启后 db / crypto / download / webview / network / operation 六个模块
+                // 的详细日志写进私有目录 diagnostic_logs（按模块分文件），关闭时一行都不写。
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.dialog_dev_diagnostic),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = if (diagnosticOn) {
+                                stringResource(R.string.dialog_dev_diagnostic_on, context.packageName)
+                            } else {
+                                stringResource(R.string.dialog_dev_diagnostic_off)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = diagnosticOn,
+                        onCheckedChange = { on ->
+                            diagnosticOn = on
+                            settingsRepo.diagnosticMode = on
+                            // 动态生效：DiagnosticLog.setEnabled 会立刻起/停写线程，关闭时先 flush
+                            DiagnosticLog.setEnabled(context, on)
+                            SnackbarController.show(
+                                if (on) AppStrings.get(R.string.snack_diagnostic_on)
+                                else AppStrings.get(R.string.snack_diagnostic_off)
+                            )
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // 下载调试：开启后按下载任务记录事件流（主要变更 / 错误节点），下载页长按任务可进调试信息页。
+                // ★ 关闭会清空全部日志，所以不直接关，先弹二次确认（见下方 AlertDialog）。
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.dialog_dev_download_debug),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = if (downloadDebugOn) {
+                                stringResource(R.string.dialog_dev_download_debug_on)
+                            } else {
+                                stringResource(R.string.dialog_dev_download_debug_off)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = downloadDebugOn,
+                        onCheckedChange = { on ->
+                            if (on) {
+                                downloadDebugOn = true
+                                ThemeController.setDownloadDebug(context, true)
+                                DownloadDebugLog.setEnabled(true)
+                                SnackbarController.show(AppStrings.get(R.string.snack_download_debug_on))
+                            } else {
+                                // 关闭会清空全部调试日志：先二次确认再真正关闭
+                                showDisableDownloadDebugConfirm = true
+                            }
+                        }
+                    )
+                }
+
+                // 全量 SHA-256 只在「下载调试」开启时才有意义（摘要只写进调试日志），
+                // 所以调试关着时整行隐藏；关掉下载调试会把它一并强制关闭，下次要手动重新开。
+                if (downloadDebugOn) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // 全量 SHA-256（默认关）：保存文件时顺带算整文件摘要并写进下载调试日志。
+                    // 与合并复用同一遍 IO，所以不额外读盘，只多一点 CPU —— 大文件想省 CPU 就关着。
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.dialog_dev_full_sha),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = if (fullShaOn) {
+                                    stringResource(R.string.dialog_dev_full_sha_on)
+                                } else {
+                                    stringResource(R.string.dialog_dev_full_sha_off)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = fullShaOn,
+                            onCheckedChange = { on ->
+                                fullShaOn = on
+                                settingsRepo.fullFileSha256 = on
+                                SnackbarController.show(
+                                    if (on) AppStrings.get(R.string.snack_full_sha_on)
+                                    else AppStrings.get(R.string.snack_full_sha_off)
+                                )
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // 导出入口（zip 名 yunx_diagnostic_logs_yyyyMMdd_HHmmss.zip，导出前会先 flush）
+                TextButton(
+                    onClick = {
+                        showDevMenu = false
+                        scope.launch {
+                            val zip = withContext(Dispatchers.IO) { LogExporter.exportDiagnosticZip(context) }
+                            if (zip != null && LogExporter.share(context, zip)) {
+                                SnackbarController.show(AppStrings.get(R.string.snack_diag_log_shared, zip.name))
+                            } else {
+                                SnackbarController.show(AppStrings.get(R.string.snack_diag_log_empty))
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.dialog_log_export_zip)) }
+            }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_close),
+                onClick = { showDevMenu = false },
+            ),
+        ))
+
 
     // 关闭「下载调试」的二次确认：关闭会清空已记录的全部调试日志，且不可恢复
-    if (showDisableDownloadDebugConfirm) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showDisableDownloadDebugConfirm = false },
-            title = { Text(stringResource(R.string.dialog_disable_debug_title)) },
-            text = { Text(stringResource(R.string.dialog_disable_debug_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showDisableDownloadDebugConfirm = false
-                    downloadDebugOn = false
-                    ThemeController.setDownloadDebug(context, false)
-                    // 关闭即清空：DownloadDebugLog.setEnabled(false) 内部会 clear()
-                    DownloadDebugLog.setEnabled(false)
-                    // 全量 SHA-256 依赖下载调试（摘要只写调试日志）：一并强制关闭，且不记忆，
-                    // 下次重新开启下载调试后需要用户手动再开一次。
-                    fullShaOn = false
-                    settingsRepo.fullFileSha256 = false
-                    SnackbarController.show(AppStrings.get(R.string.snack_download_debug_off))
-                }) { Text(stringResource(R.string.action_close_and_clear)) }
+    YunXGlassAlertDialog(
+        visible = showDisableDownloadDebugConfirm,
+        onDismissRequest = { showDisableDownloadDebugConfirm = false },
+        title = { Text(stringResource(R.string.dialog_disable_debug_title)) },
+        text = { Text(stringResource(R.string.dialog_disable_debug_message)) },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showDisableDownloadDebugConfirm = false },
+            ),
+            cancelAlertButton(
+                label = stringResource(R.string.action_close_and_clear),
+                onClick = {
+                showDisableDownloadDebugConfirm = false
+                downloadDebugOn = false
+                ThemeController.setDownloadDebug(context, false)
+                // 关闭即清空：DownloadDebugLog.setEnabled(false) 内部会 clear()
+                DownloadDebugLog.setEnabled(false)
+                // 全量 SHA-256 依赖下载调试（摘要只写调试日志）：一并强制关闭，且不记忆，
+                // 下次重新开启下载调试后需要用户手动再开一次。
+                fullShaOn = false
+                settingsRepo.fullFileSha256 = false
+                SnackbarController.show(AppStrings.get(R.string.snack_download_debug_off))
             },
-            dismissButton = {
-                TextButton(onClick = { showDisableDownloadDebugConfirm = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
-        )
-    }
+            ),
+        ))
+
 
     // 线程数选择弹窗（按平台）
-    if (showThreadsDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showThreadsDialog = false },
-            title = { Text(stringResource(R.string.dialog_threads_title)) },
-            text = {
-                // 横屏/小屏时内容超高可滚动，避免按钮被挤出屏幕
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 420.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Text(
-                        text = stringResource(R.string.dialog_threads_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    threadPlatforms.forEach { item ->
-                        val current = settingsRepo.downloadThreadsFor(item.platform)
-                        val isXunlei = item.platform == DownloadPlatform.XUNLEI
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(enabled = !isXunlei) {
-                                    selectedThreadPlatform = item
-                                    showPlatformThreadDialog = true
-                                }
-                                .padding(vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(item.label),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = if (isXunlei) stringResource(R.string.dialog_threads_fixed)
-                                else stringResource(R.string.dialog_threads_count, current),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isXunlei) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                }
-                            )
-                            if (!isXunlei) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    Icons.Outlined.ChevronRight,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+    YunXGlassAlertDialog(
+        visible = showThreadsDialog,
+        onDismissRequest = { showThreadsDialog = false },
+        title = { Text(stringResource(R.string.dialog_threads_title)) },
+        text = {
+            // 横屏/小屏时内容超高可滚动，避免按钮被挤出屏幕
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = stringResource(R.string.dialog_threads_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                threadPlatforms.forEach { item ->
+                    val current = settingsRepo.downloadThreadsFor(item.platform)
+                    val isXunlei = item.platform == DownloadPlatform.XUNLEI
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !isXunlei) {
+                                selectedThreadPlatform = item
+                                showPlatformThreadDialog = true
                             }
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(item.label),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = if (isXunlei) stringResource(R.string.dialog_threads_fixed)
+                            else stringResource(R.string.dialog_threads_count, current),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (isXunlei) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
+                        )
+                        if (!isXunlei) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                Icons.Outlined.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showThreadsDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showThreadsDialog = false },
+            ),
+        ))
+
 
     // 单个平台线程数选择（二级弹窗）
-    if (showPlatformThreadDialog) {
-        val current = settingsRepo.downloadThreadsFor(selectedThreadPlatform.platform)
-        YunXGlassAlertDialog(
-            onDismissRequest = { showPlatformThreadDialog = false },
-            title = { Text(stringResource(R.string.dialog_platform_threads_title, stringResource(selectedThreadPlatform.label))) },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 320.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    threadOptions.chunked(2).forEach { rowValues ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            rowValues.forEach { value ->
-                                RadioThreadRow(
-                                    value = value,
-                                    threads = current,
-                                    onSelect = { v ->
-                                        settingsRepo.setDownloadThreads(selectedThreadPlatform.platform, v)
-                                        showPlatformThreadDialog = false
-                                    },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            // 奇数个时补空占位，保持两列对齐
-                            if (rowValues.size == 1) Spacer(modifier = Modifier.weight(1f))
+    val current = settingsRepo.downloadThreadsFor(selectedThreadPlatform.platform)
+    YunXGlassAlertDialog(
+        visible = showPlatformThreadDialog,
+        onDismissRequest = { showPlatformThreadDialog = false },
+        title = { Text(stringResource(R.string.dialog_platform_threads_title, stringResource(selectedThreadPlatform.label))) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                threadOptions.chunked(2).forEach { rowValues ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        rowValues.forEach { value ->
+                            RadioThreadRow(
+                                value = value,
+                                threads = current,
+                                onSelect = { v ->
+                                    settingsRepo.setDownloadThreads(selectedThreadPlatform.platform, v)
+                                    showPlatformThreadDialog = false
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
                         }
+                        // 奇数个时补空占位，保持两列对齐
+                        if (rowValues.size == 1) Spacer(modifier = Modifier.weight(1f))
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showPlatformThreadDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showPlatformThreadDialog = false },
+            ),
+        ))
+
 
     // 导出认证信息弹窗（AES 加密密码 + 导出范围）
     if (showExportAuthDialog) {
@@ -1235,16 +1237,17 @@ private fun ExportAuthDialog(
                 }
             }
         },
-        confirmButton = {
-            Button(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.action_export),
                 onClick = { onConfirm(password, onlyLoggedIn) },
-                enabled = password.length >= 8
-            ) { Text(stringResource(R.string.action_export)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
+                enabled = password.length >= 8,
+            ),
+        ))
 }
 
 /** 导入加密备份弹窗：输入解密密码 */
@@ -1275,16 +1278,17 @@ private fun ImportAuthDialog(
                 )
             }
         },
-        confirmButton = {
-            Button(
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+            ),
+            alertButton(
+                label = stringResource(R.string.action_decrypt_import),
                 onClick = { onConfirm(password) },
-                enabled = password.isNotBlank()
-            ) { Text(stringResource(R.string.action_decrypt_import)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        }
-    )
+                enabled = password.isNotBlank(),
+            ),
+        ))
 }
 
 /** 操作处理中弹窗：转圈加载 + 提示文案，禁止关闭（防止中途取消导致导入/导出状态不一致） */

@@ -72,6 +72,8 @@ import com.yunx.app.ui.theme.ListGroupPos
 import com.yunx.app.ui.theme.ThemeController
 import com.yunx.app.ui.theme.listGroupShape
 import com.yunx.app.util.AppStrings
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 「网络与更新」二级页：接受预发布版更新 / GitHub 下载镜像 / 网络代理 这三项收在这里。
@@ -189,144 +191,142 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     // GitHub 下载镜像前缀设置弹窗（留空 = 使用内置默认镜像）
-    if (showMirrorDialog) {
-        var mirrorInput by remember { mutableStateOf(githubMirror ?: "") }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showMirrorDialog = false },
-            title = { Text(stringResource(R.string.dialog_mirror_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        value = mirrorInput,
-                        onValueChange = { mirrorInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.dialog_mirror_label)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        singleLine = true
-                    )
-                    Text(
-                        text = stringResource(R.string.dialog_mirror_hint, UpdateChecker.MIRROR_PREFIX),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TextButton(onClick = { mirrorInput = "" }) {
-                        Text(stringResource(R.string.action_restore_default))
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val raw = mirrorInput.trim()
-                        if (raw.isBlank()) {
-                            settingsRepo.githubMirrorPrefix = null
-                            githubMirror = null
-                            showMirrorDialog = false
-                            SnackbarController.show(AppStrings.get(R.string.snack_mirror_default_restored))
-                        } else if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
-                            SnackbarController.show(AppStrings.get(R.string.snack_mirror_invalid_prefix))
-                        } else {
-                            val normalized = if (raw.endsWith("/")) raw else "$raw/"
-                            settingsRepo.githubMirrorPrefix = normalized
-                            githubMirror = normalized
-                            showMirrorDialog = false
-                            SnackbarController.show(AppStrings.get(R.string.snack_mirror_updated))
-                        }
-                    }
-                ) { Text(stringResource(R.string.action_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showMirrorDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
+    var mirrorInput by remember { mutableStateOf(githubMirror ?: "") }
+    YunXGlassAlertDialog(
+        visible = showMirrorDialog,
+        onDismissRequest = { showMirrorDialog = false },
+        title = { Text(stringResource(R.string.dialog_mirror_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = mirrorInput,
+                    onValueChange = { mirrorInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.dialog_mirror_label)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    singleLine = true
+                )
+                Text(
+                    text = stringResource(R.string.dialog_mirror_hint, UpdateChecker.MIRROR_PREFIX),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = { mirrorInput = "" }) {
+                    Text(stringResource(R.string.action_restore_default))
                 }
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showMirrorDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.action_confirm),
+                onClick = {
+                    val raw = mirrorInput.trim()
+                    if (raw.isBlank()) {
+                        settingsRepo.githubMirrorPrefix = null
+                        githubMirror = null
+                        showMirrorDialog = false
+                        SnackbarController.show(AppStrings.get(R.string.snack_mirror_default_restored))
+                    } else if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
+                        SnackbarController.show(AppStrings.get(R.string.snack_mirror_invalid_prefix))
+                    } else {
+                        val normalized = if (raw.endsWith("/")) raw else "$raw/"
+                        settingsRepo.githubMirrorPrefix = normalized
+                        githubMirror = normalized
+                        showMirrorDialog = false
+                        SnackbarController.show(AppStrings.get(R.string.snack_mirror_updated))
+                    }
+                },
+            ),
+        ))
+
 
     // 网络代理设置弹窗（HTTP 代理；未启用时直连）
-    if (showProxyDialog) {
-        // 弹窗内临时变量：取消时不回写已保存值
-        var tempEnabled by remember { mutableStateOf(proxyEnabled) }
-        var tempHost by remember { mutableStateOf(proxyHost) }
-        var tempPort by remember { mutableStateOf(proxyPort) }
-        YunXGlassAlertDialog(
-            onDismissRequest = { showProxyDialog = false },
-            title = { Text(stringResource(R.string.dialog_proxy_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_proxy_enable),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Switch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
-                    }
-                    OutlinedTextField(
-                        value = tempHost,
-                        onValueChange = { tempHost = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.dialog_proxy_host)) },
-                        singleLine = true,
-                        enabled = tempEnabled
-                    )
-                    OutlinedTextField(
-                        value = tempPort,
-                        onValueChange = { tempPort = it.filter(Char::isDigit).take(5) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.dialog_proxy_port)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        enabled = tempEnabled
-                    )
+    // 弹窗内临时变量：取消时不回写已保存值
+    var tempEnabled by remember { mutableStateOf(proxyEnabled) }
+    var tempHost by remember { mutableStateOf(proxyHost) }
+    var tempPort by remember { mutableStateOf(proxyPort) }
+    YunXGlassAlertDialog(
+        visible = showProxyDialog,
+        onDismissRequest = { showProxyDialog = false },
+        title = { Text(stringResource(R.string.dialog_proxy_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = stringResource(R.string.dialog_proxy_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = stringResource(R.string.dialog_proxy_enable),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
                     )
+                    Switch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (tempEnabled) {
-                            val host = tempHost.trim()
-                            val port = tempPort.toIntOrNull()
-                            when {
-                                host.isBlank() ->
-                                    SnackbarController.show(AppStrings.get(R.string.snack_proxy_host_required))
-                                port == null || port !in 1..65535 ->
-                                    SnackbarController.show(AppStrings.get(R.string.snack_proxy_port_invalid))
-                                else -> {
-                                    settingsRepo.proxyEnabled = true
-                                    settingsRepo.proxyHost = host
-                                    settingsRepo.proxyPort = port
-                                    HttpClients.setProxy(host, port)
-                                    proxyEnabled = true
-                                    proxyHost = host
-                                    proxyPort = port.toString()
-                                    showProxyDialog = false
-                                    SnackbarController.show(AppStrings.get(R.string.snack_proxy_enabled, "$host:$port"))
-                                }
-                            }
-                        } else {
-                            settingsRepo.proxyEnabled = false
-                            HttpClients.setProxy(null, 0)
-                            proxyEnabled = false
-                            showProxyDialog = false
-                            SnackbarController.show(AppStrings.get(R.string.snack_proxy_disabled))
-                        }
-                    }
-                ) { Text(stringResource(R.string.action_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showProxyDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
+                OutlinedTextField(
+                    value = tempHost,
+                    onValueChange = { tempHost = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.dialog_proxy_host)) },
+                    singleLine = true,
+                    enabled = tempEnabled
+                )
+                OutlinedTextField(
+                    value = tempPort,
+                    onValueChange = { tempPort = it.filter(Char::isDigit).take(5) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.dialog_proxy_port)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    enabled = tempEnabled
+                )
+                Text(
+                    text = stringResource(R.string.dialog_proxy_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showProxyDialog = false },
+            ),
+            alertButton(
+                label = stringResource(R.string.action_confirm),
+                onClick = {
+                    if (tempEnabled) {
+                        val host = tempHost.trim()
+                        val port = tempPort.toIntOrNull()
+                        when {
+                            host.isBlank() ->
+                                SnackbarController.show(AppStrings.get(R.string.snack_proxy_host_required))
+                            port == null || port !in 1..65535 ->
+                                SnackbarController.show(AppStrings.get(R.string.snack_proxy_port_invalid))
+                            else -> {
+                                settingsRepo.proxyEnabled = true
+                                settingsRepo.proxyHost = host
+                                settingsRepo.proxyPort = port
+                                HttpClients.setProxy(host, port)
+                                proxyEnabled = true
+                                proxyHost = host
+                                proxyPort = port.toString()
+                                showProxyDialog = false
+                                SnackbarController.show(AppStrings.get(R.string.snack_proxy_enabled, "$host:$port"))
+                            }
+                        }
+                    } else {
+                        settingsRepo.proxyEnabled = false
+                        HttpClients.setProxy(null, 0)
+                        proxyEnabled = false
+                        showProxyDialog = false
+                        SnackbarController.show(AppStrings.get(R.string.snack_proxy_disabled))
+                    }
+                },
+            ),
+        ))
+
 }

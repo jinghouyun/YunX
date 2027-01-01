@@ -73,6 +73,8 @@ import com.yunx.app.ui.viewmodel.XunleiAccountViewModel
 import com.yunx.app.util.AppStrings
 import com.yunx.app.util.DiagnosticLog
 import kotlinx.coroutines.launch
+import com.yunx.app.ui.components.alertButton
+import com.yunx.app.ui.components.cancelAlertButton
 
 /**
  * 迅雷网页登录页：在应用内打开 pan.xunlei.com，由官网页面完成登录（扫码 / 账号密码 / 验证码都由它自己处理）。
@@ -226,98 +228,93 @@ fun XunleiWebLoginScreen(
         }
     }
 
-    if (showTutorial) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { showTutorial = false },
-            icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
-            title = { Text(stringResource(R.string.lg_web_login_instructions)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_web_tutorial_1),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_web_tutorial_2),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_web_tutorial_3),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_web_tutorial_4),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_web_tutorial_5),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTutorial = false }) { Text(stringResource(R.string.lg_got_it)) }
+    YunXGlassAlertDialog(
+        visible = showTutorial,
+        onDismissRequest = { showTutorial = false },
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+        title = { Text(stringResource(R.string.lg_web_login_instructions)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.lg_xunlei_web_tutorial_1),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_xunlei_web_tutorial_2),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_xunlei_web_tutorial_3),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_xunlei_web_tutorial_4),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = stringResource(R.string.lg_xunlei_web_tutorial_5),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            alertButton(
+                label = stringResource(R.string.lg_got_it),
+                onClick = { showTutorial = false },
+            ),
+        ))
 
-    if (showPasteDialog) {
-        YunXGlassAlertDialog(
-            onDismissRequest = { if (!isSavingManual) showPasteDialog = false },
-            title = { Text(stringResource(R.string.lg_manual_paste_credential)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.lg_xunlei_paste_hint, XunleiWebCredential.STORAGE_KEY),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = pasteInput,
-                        onValueChange = { pasteInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.lg_paste_credential_hint)) },
-                        minLines = 4,
-                        maxLines = 8
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSavingManual = true
-                            try {
-                                val saved = viewModel.saveWebCredential(pasteInput.trim())
-                                if (saved) {
-                                    SnackbarController.show(AppStrings.get(R.string.lg_login_success))
-                                    showPasteDialog = false
-                                    onSaved()
-                                } else {
-                                    SnackbarController.show(AppStrings.get(R.string.lg_credential_invalid))
-                                }
-                            } finally {
-                                isSavingManual = false
-                            }
-                        }
-                    },
-                    enabled = pasteInput.isNotBlank() && !isSavingManual
-                ) {
-                    if (isSavingManual) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    } else {
-                        Text(stringResource(R.string.lg_save))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { if (!isSavingManual) showPasteDialog = false },
-                    enabled = !isSavingManual
-                ) { Text(stringResource(R.string.lg_cancel)) }
+
+    YunXGlassAlertDialog(
+        visible = showPasteDialog,
+        onDismissRequest = { if (!isSavingManual) showPasteDialog = false },
+        title = { Text(stringResource(R.string.lg_manual_paste_credential)) },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.lg_xunlei_paste_hint, XunleiWebCredential.STORAGE_KEY),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = pasteInput,
+                    onValueChange = { pasteInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.lg_paste_credential_hint)) },
+                    minLines = 4,
+                    maxLines = 8
+                )
             }
-        )
-    }
+        },
+        buttons = listOf(
+            cancelAlertButton(
+                label = stringResource(R.string.lg_cancel),
+                onClick = { if (!isSavingManual) showPasteDialog = false },
+                enabled = !isSavingManual,
+            ),
+            alertButton(
+                label = stringResource(R.string.lg_save),
+                onClick = {
+                    scope.launch {
+                        isSavingManual = true
+                        try {
+                            val saved = viewModel.saveWebCredential(pasteInput.trim())
+                            if (saved) {
+                                SnackbarController.show(AppStrings.get(R.string.lg_login_success))
+                                showPasteDialog = false
+                                onSaved()
+                            } else {
+                                SnackbarController.show(AppStrings.get(R.string.lg_credential_invalid))
+                            }
+                        } finally {
+                            isSavingManual = false
+                        }
+                    }
+                },
+                enabled = pasteInput.isNotBlank() && !isSavingManual,
+            ),
+        ))
+
 }
