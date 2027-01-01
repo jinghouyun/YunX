@@ -161,6 +161,7 @@ private fun buildDownloadEntries(tasks: List<DownloadTaskEntity>): List<Download
         .sortedWith(compareByDescending<DownloadListEntry> { it.sortTime }.thenBy { it.key })
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadScreen(
     scrollBehavior: TopAppBarScrollBehavior,
@@ -1113,10 +1114,10 @@ private fun DownloadTaskCard(
                     }
                     AnimatedVisibility(
                         visible = liveStatsText != null,
-                        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-                        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                            shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec())
+                        enter = fadeIn(effectsDefault()) +
+                            expandVertically(spatialDefault()),
+                        exit = fadeOut(effectsDefault()) +
+                            shrinkVertically(spatialDefault())
                     ) {
                         Column {
                             Text(
