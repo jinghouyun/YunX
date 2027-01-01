@@ -795,7 +795,7 @@ private fun HistoryRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(MaterialTheme.shapes.largeIncreased)
+            .clip(MaterialTheme.shapes.large)
             .semantics { if (multiSelectMode) this.selected = selected }
             .combinedClickable(
                 enabled = enabled,
@@ -804,7 +804,7 @@ private fun HistoryRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = MaterialTheme.shapes.largeIncreased,
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (selected && multiSelectMode) {
                 MaterialTheme.colorScheme.secondaryContainer
