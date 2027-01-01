@@ -1017,12 +1017,8 @@ private fun AppIconOption(
 
 @Composable
 private fun ThemeSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-    )
+    // 照 sample 的分组标题样式（GlasmioCardTitle）
+    io.github.neoruaa.glasmio.ui.GlasmioCardTitle(title = text)
 }
 
 private fun colorToHsv(color: Color): FloatArray {

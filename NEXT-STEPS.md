@@ -101,3 +101,4 @@
   - 顶栏效果：`glass_topbar_effect` 0 经典 UIKit / 1 渐进模糊（经 `YunXGlassHost` 里 `LocalGlasmioTopBarEffect` 下发）
   - 顶栏样式：`glass_topbar_style` 0..4（GlasmioTopBarStyle：默认 / 紧凑大标题 / 大标题 / 双行 / 双行居左）
   - 背景壁纸：`glass_wallpaper` 0..4（海蓝渐变 / 极光紫 / 薄荷青 / 暖阳橙 / 极简灰），`YunXGlassHost` 按预设派生渐变采样层
+- 2027-01-02 第二轮：设置页行组件照 sample 抄：`SettingsItem` 内部改 `GlasmioListRow`（标题/副标题/前置图标/披露箭头），`SectionLabel`/`ThemeSectionLabel` 改 `GlasmioCardTitle` → SUCCESS（3m12s）

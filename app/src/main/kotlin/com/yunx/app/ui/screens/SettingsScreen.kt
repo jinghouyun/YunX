@@ -120,6 +120,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.annotation.StringRes
 import io.github.neoruaa.glasmio.ui.GlasmioCard
+import io.github.neoruaa.glasmio.ui.GlasmioListRow
+import io.github.neoruaa.glasmio.core.LocalGlassColors
 import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.backup.AuthBackupManager
@@ -1312,12 +1314,8 @@ private fun OperationLoadingDialog(message: String) {
 
 @Composable
 internal fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-    )
+    // 照 sample 的分组标题样式（GlasmioCardTitle）
+    io.github.neoruaa.glasmio.ui.GlasmioCardTitle(title = text)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1338,6 +1336,8 @@ internal fun SettingsItem(
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    // 照 Glasmio sample 的写法：卡片里直接放 GlasmioListRow（标题/副标题/前置图标/披露箭头
+    // 都用 Glasmio 原生排版），外层保留 YunX 的切换 / 长按 / sharedBounds 行为。
     GlasmioCard(modifier = modifier
             .fillMaxWidth()
             .clip(shape)
@@ -1355,41 +1355,20 @@ internal fun SettingsItem(
                     onLongClick = onLongClick
                 )
             )) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (trailing != null) {
-                trailing()
-            } else {
+        GlasmioListRow(
+            title = title,
+            subtitle = description,
+            leading = {
                 Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
+                    imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline
+                    tint = LocalGlassColors.current.accent
                 )
-            }
-        }
+            },
+            trailing = trailing,
+            showDisclosure = trailing == null,
+            showTopSeparator = false,
+        )
     }
 }
 
