@@ -140,7 +140,7 @@ import kotlinx.coroutines.withContext
  * 选 Gopeed 且已导入内核时，应用启动会自动加载引擎（见 YunXApp.autoStartGopeedIfSelected）；
  * **删掉内核会自动切回内置下载器**，避免"设置说在用 Gopeed、实际跑的是内置下载器"这种不一致。
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     BackHandler { onBack() }
