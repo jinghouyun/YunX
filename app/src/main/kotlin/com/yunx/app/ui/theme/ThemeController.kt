@@ -67,6 +67,22 @@ object ThemeController {
     var downloadDebug by mutableStateOf(false)
         private set
 
+    /** 液态玻璃（Glasmio）总开关：默认开启 */
+    var liquidGlassEnabled by mutableStateOf(true)
+        private set
+
+    /** 玻璃强度（Glasmio glassDiffusion，0=通透 .. 1=磨砂） */
+    var glassDiffusion by mutableStateOf(SettingsRepository.DEFAULT_GLASS_DIFFUSION)
+        private set
+
+    /** 降低透明度：玻璃退回不透明表面 */
+    var glassReduceTransparency by mutableStateOf(false)
+        private set
+
+    /** 玻璃按背景自适应明暗 */
+    var glassAdaptiveColor by mutableStateOf(false)
+        private set
+
     private var initialized = false
 
     /** 从持久化存储加载（幂等；首次调用有效） */
@@ -81,7 +97,40 @@ object ThemeController {
         clipboardSuggestEnabled = s.clipboardSuggestEnabled
         acceptPrereleaseUpdate = s.acceptPrereleaseUpdate
         downloadDebug = s.downloadDebug
+        liquidGlassEnabled = s.liquidGlassEnabled
+        glassDiffusion = s.glassDiffusion
+        glassReduceTransparency = s.glassReduceTransparency
+        glassAdaptiveColor = s.glassAdaptiveColor
         initialized = true
+    }
+
+    /** 设置液态玻璃总开关并持久化 */
+    fun setLiquidGlassEnabled(context: Context, value: Boolean) {
+        liquidGlassEnabled = value
+        SettingsRepository(context).liquidGlassEnabled = value
+    }
+
+    /** 拖动滑块时只更新内存状态（实时预览，不落盘） */
+    fun previewGlassDiffusion(value: Float) {
+        glassDiffusion = value.coerceIn(0f, 1f)
+    }
+
+    /** 设置玻璃强度并持久化（0f..1f） */
+    fun setGlassDiffusion(context: Context, value: Float) {
+        glassDiffusion = value.coerceIn(0f, 1f)
+        SettingsRepository(context).glassDiffusion = glassDiffusion
+    }
+
+    /** 设置「降低透明度」并持久化 */
+    fun setGlassReduceTransparency(context: Context, value: Boolean) {
+        glassReduceTransparency = value
+        SettingsRepository(context).glassReduceTransparency = value
+    }
+
+    /** 设置「玻璃按背景自适应明暗」并持久化 */
+    fun setGlassAdaptiveColor(context: Context, value: Boolean) {
+        glassAdaptiveColor = value
+        SettingsRepository(context).glassAdaptiveColor = value
     }
 
     /** 设置深色模式并持久化 */

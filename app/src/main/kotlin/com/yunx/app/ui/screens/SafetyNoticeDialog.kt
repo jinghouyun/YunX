@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +50,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yunx.app.util.TextCipher
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
+import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -67,103 +69,53 @@ fun SafetyNoticeDialog() {
         }
     }
 
-    if (!visible) return
-
-    AlertDialog(
+    // Glasmio 液态玻璃弹窗：保持组合挂载、只切换 visible，关闭动画与背景采样才不会丢。
+    GlasmioAlertDialog(
+        visible = visible,
         onDismissRequest = {
             if (seconds <= 0) {
                 visible = false
                 acknowledge(context)
             }
         },
-        icon = {
-            Surface(
-                modifier = Modifier.size(48.dp),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                androidx.compose.foundation.layout.Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Security,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        },
-        title = {
-            Column {
-                Text(
-                    text = TextCipher.dTitle,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                ) {
-                    Text(
-                        text = TextCipher.dOfficial,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        },
-        text = {
-            Column {
-                Text(
-                    text = TextCipher.dBody,
-                    style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 22.sp
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow
-                ) {
-                    Text(
-                        text = TextCipher.dUrl,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
+        title = TextCipher.dTitle,
+        message = TextCipher.dBody,
+        buttons = listOf(
+            GlasmioAlertButtonSpec(
+                label = TextCipher.dCopy,
+                onClick = { copyUrl(context) },
+                role = GlasmioAlertButtonRole.Cancel,
+            ),
+            GlasmioAlertButtonSpec(
+                label = if (seconds > 0) {
+                    TextCipher.dCountdown.replace("%d", seconds.toString())
+                } else {
+                    TextCipher.dBtn
+                },
                 onClick = {
                     visible = false
                     acknowledge(context)
                 },
-                enabled = seconds <= 0
-            ) {
-                Text(
-                    if (seconds > 0) {
-                        TextCipher.dCountdown.replace("%d", seconds.toString())
-                    } else {
-                        TextCipher.dBtn
-                    }
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { copyUrl(context) }) {
-                Text(TextCipher.dCopy)
-            }
+                enabled = seconds <= 0,
+            ),
+        ),
+    ) {
+        // 提示链接（原 Material 弹窗 text 里的 Surface，改用玻璃弹窗的 content 插槽）
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Text(
+                text = TextCipher.dUrl,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium
+            )
         }
-    )
+    }
 }
 
 private fun isAcknowledged(context: Context): Boolean {
