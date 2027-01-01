@@ -50,13 +50,12 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -225,6 +224,7 @@ import com.yunx.app.data.network.HttpClients
 import com.yunx.app.ui.theme.ThemeController
 import com.yunx.app.ui.theme.effectsDefault
 import com.yunx.app.ui.theme.effectsFast
+import com.yunx.app.ui.theme.spatialDefault
 
 /**
  * 容器变换的共享 key：源（设置页那一行）与目标（叠加页）必须用同一个 key，形变才会发生。
@@ -270,7 +270,6 @@ internal const val OVERLAY_KEY_NETWORK_UPDATE = "overlay-network-update"
  */
 @OptIn(
     ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3ExpressiveApi::class,
     ExperimentalSharedTransitionApi::class
 )
 @Composable
@@ -1184,7 +1183,7 @@ fun MainScreen(
                     //   展开时取 headlineMedium、收起时取 titleLarge，并在这两档之间做字号形变；
                     //   这两个 token 都解析到 MaterialTheme.typography（即本项目 Type.kt 的 22sp / 18sp SemiBold），
                     //   自己再传 style 会覆盖注入值，柔性形变直接失效。
-                    MediumFlexibleTopAppBar(
+                    TopAppBar(
                         title = {
                             Text(text = stringResource(currentTab.titleRes))
                         },
@@ -1285,9 +1284,8 @@ fun MainScreen(
                 // ★ Material 3 Expressive 动效规格：MaterialTheme.motionScheme 是 @Composable 属性，只能在 composable 作用域读取；
                 //   而 AnimatedContent 的 transitionSpec 是普通 lambda（非 @Composable），所以必须在这里先取好、再捕获进 lambda。
                 //   （P4 全项目替换 tween 时遵循同一规则：规格取在 composable 里，transitionSpec / 回调里只用捕获值）
-                val motionScheme = MaterialTheme.motionScheme
-                val tabSlideSpec = motionScheme.defaultSpatialSpec<IntOffset>()
-                val tabFadeSpec = motionScheme.defaultEffectsSpec<Float>()
+                val tabSlideSpec = spatialDefault<IntOffset>()
+                val tabFadeSpec = effectsDefault<Float>()
                 // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态，切换 Tab 再切回来不丢失；带 Material3 过渡动画（按 Tab 顺序决定方向）
                 val tabContent: @Composable () -> Unit = {
                     AnimatedContent(
