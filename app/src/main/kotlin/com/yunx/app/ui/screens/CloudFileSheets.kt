@@ -66,13 +66,10 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -85,7 +82,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -639,7 +635,7 @@ internal fun QuarkMoveStep(
 internal enum class PasscodeMode { OPTIONAL, REQUIRED, REQUIRED_OR_AUTO, SERVER_GENERATED }
 
 /** 分享：提取码 + 有效期设置（六大网盘页共用，提交走 [onCreateShare]） */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShareStep(
     title: String,
@@ -673,30 +669,22 @@ private fun ShareStep(
                 Text(stringResource(R.string.csa_passcode), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(6.dp))
                 // 间距置 0 + checkedShape 指回未选中形状：避免两段之间出现缝/豁口（选中态由填充色表达）
-                ButtonGroup(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                    ToggleButton(
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !withPassword,
+                        onClick = { withPassword = false },
                         enabled = !operating,
-                        checked = !withPassword,
-                        onCheckedChange = { withPassword = false },
-                        shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(
-                            checkedShape = ButtonGroupDefaults.connectedLeadingButtonShape
-                        )
-                    ) {
-                        Text(stringResource(R.string.csa_no_passcode))
-                    }
-                    ToggleButton(
-                        enabled = !operating,
-                        checked = withPassword,
-                        onCheckedChange = {
+                        label = { Text(stringResource(R.string.csa_no_passcode)) }
+                    )
+                    FilterChip(
+                        selected = withPassword,
+                        onClick = {
                             withPassword = true
                             if (passcode.isBlank()) passcode = randomPasscode()
                         },
-                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(
-                            checkedShape = ButtonGroupDefaults.connectedTrailingButtonShape
-                        )
-                    ) {
-                        Text(stringResource(R.string.csa_set_passcode))
-                    }
+                        enabled = !operating,
+                        label = { Text(stringResource(R.string.csa_set_passcode)) }
+                    )
                 }
                 // 切到「设置提取码」时输入框淡入 + 展开（收起时反向），不再突然出现/消失
                 AnimatedVisibility(
