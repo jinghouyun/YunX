@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 液态玻璃（Glasmio）设置 -->
+    <string name="section_liquid_glass">液态玻璃</string>
+    <string name="glass_enabled_title">液态玻璃效果</string>
+    <string name="glass_enabled_desc">iOS 27 风格玻璃材质：折射、模糊与高光；关闭后仅保留普通模糊</string>
+    <string name="glass_strength_title">玻璃强度</string>
+    <string name="glass_strength_desc">越靠右越磨砂，越靠左越通透</string>
+    <string name="glass_reduce_transparency_title">降低透明度</string>
+    <string name="glass_reduce_transparency_desc">玻璃退回不透明表面，提升可读性</string>
+    <string name="glass_adaptive_title">按背景自适应明暗</string>
+    <string name="glass_adaptive_desc">根据玻璃背后的明暗自动切换深色 / 浅色材质</string>
+</resources>

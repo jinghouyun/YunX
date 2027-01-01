@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Verre liquide (Glasmio) -->
+    <string name="section_liquid_glass">Verre liquide</string>
+    <string name="glass_enabled_title">Effets de verre liquide</string>
+    <string name="glass_enabled_desc">Matériau vitré façon iOS 27 : réfraction, flou et reflets ; désactivé, seul le flou simple reste</string>
+    <string name="glass_strength_title">Intensité du verre</string>
+    <string name="glass_strength_desc">Plus à droite, plus dépoli ; plus à gauche, plus transparent</string>
+    <string name="glass_reduce_transparency_title">Réduire la transparence</string>
+    <string name="glass_reduce_transparency_desc">Revient à des surfaces opaques pour une meilleure lisibilité</string>
+    <string name="glass_adaptive_title">Adapter au fond</string>
+    <string name="glass_adaptive_desc">Choisit automatiquement le matériau clair ou sombre selon l’arrière-plan</string>
+</resources>

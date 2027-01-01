@@ -4,7 +4,7 @@ kotlin = "2.4.21"
 coreKtx = "1.17.0"
 webkit = "1.17.1"   # 登录 WebView：关闭 X-Requested-With + 同步桌面 client hints（UserAgentMetadata）
 lifecycleRuntimeKtx = "2.9.2"
-activityCompose = "1.11.0"
+activityCompose = "1.13.0"
 composeBom = "2026.09.00"
 material3 = "1.4.0"
 

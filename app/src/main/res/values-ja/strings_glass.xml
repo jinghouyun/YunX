@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- リキッドグラス（Glasmio）設定 -->
+    <string name="section_liquid_glass">リキッドグラス</string>
+    <string name="glass_enabled_title">リキッドグラス効果</string>
+    <string name="glass_enabled_desc">iOS 27 風のガラス素材：屈折・ぼかし・ハイライト。オフで通常のぼかしのみ</string>
+    <string name="glass_strength_title">ガラスの濃さ</string>
+    <string name="glass_strength_desc">右ほどすりガラス、左ほど透明</string>
+    <string name="glass_reduce_transparency_title">透明度を下げる</string>
+    <string name="glass_reduce_transparency_desc">読みやすさのため不透明な面に切り替えます</string>
+    <string name="glass_adaptive_title">背景に合わせて明暗を自動調整</string>
+    <string name="glass_adaptive_desc">ガラス背面の明るさに応じてライト／ダーク素材を切り替えます</string>
+</resources>

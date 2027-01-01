@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Liquid Glass (Glasmio) settings -->
+    <string name="section_liquid_glass">Liquid Glass</string>
+    <string name="glass_enabled_title">Liquid Glass effects</string>
+    <string name="glass_enabled_desc">iOS 27-style glass material with refraction, blur and highlights; off keeps plain blur only</string>
+    <string name="glass_strength_title">Glass strength</string>
+    <string name="glass_strength_desc">Farther right is more frosted; farther left is clearer</string>
+    <string name="glass_reduce_transparency_title">Reduce transparency</string>
+    <string name="glass_reduce_transparency_desc">Falls back to opaque surfaces for readability</string>
+    <string name="glass_adaptive_title">Adapt to backdrop</string>
+    <string name="glass_adaptive_desc">Switches light or dark glass material from what is behind it</string>
+</resources>
