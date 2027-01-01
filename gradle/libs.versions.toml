@@ -1,30 +1,29 @@
 [versions]
-agp = "8.13.0"
-kotlin = "2.1.0"
+agp = "9.4.1"
+kotlin = "2.4.21"
 coreKtx = "1.17.0"
 webkit = "1.17.1"   # 登录 WebView：关闭 X-Requested-With + 同步桌面 client hints（UserAgentMetadata）
 lifecycleRuntimeKtx = "2.9.2"
 activityCompose = "1.11.0"
-composeBom = "2026.06.01"  
-material3Expressive = "1.5.0-alpha18"
+composeBom = "2026.09.00"
+material3 = "1.4.0"
 
-room = "2.6.1"
-ksp = "2.1.0-1.0.29"
+room = "2.8.5"
+ksp = "2.3.16"
 material = "1.14.0"   # 官方 Material 主库，自带 com.google.android.material.color.utilities 包
-markdownRenderer = "0.35.0"   # mikepenz/multiplatform-markdown-renderer（GFM 渲染；0.35.0 用 Kotlin 2.1.x 编译，与项目 Kotlin 2.1.0 兼容；0.39+ 需 Kotlin 2.3）
+markdownRenderer = "0.35.0"   # mikepenz/multiplatform-markdown-renderer（GFM 渲染）
 
-media3 = "1.4.1"      # 在线预览/播放（ExoPlayer + PlayerView）。1.4.x 用 Kotlin 1.9 编译，与项目 Kotlin 2.1.0 兼容
+media3 = "1.4.1"      # 在线预览/播放（ExoPlayer + PlayerView）
 coil = "3.0.4"        # 图片加载（含网络模块，见 androidx-coil-network-okhttp）
+glasmio = "0.1.8"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 
 [libraries]
-# 原 material-color-utilities 坐标 (com.google.android.material:material-color-utilities:1.0.0) 在 Maven 上不存在。
-# 官方 color.utilities 包就打包在下面这个主库里，import 无需改动。
+# 原 material-color-utilities 坐标在 Maven 上不存在；官方 color.utilities 包就打包在下面这个主库里。
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,7 +34,7 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3Expressive" }   # 版本说明见上方 material3Expressive
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
@@ -51,3 +50,10 @@ androidx-media3-hls = { group = "androidx.media3", name = "media3-exoplayer-hls"
 # 图片加载（预览图集/封面；网络层走 OkHttp，可逐请求带 Referer/Cookie）
 androidx-coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 androidx-coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+
+# Glasmio（iOS 27 Liquid Glass）；scaffold 传递暴露 ui/glass/core，preference 提供设置行
+glasmio-core = { group = "io.github.neoruaa.glasmio", name = "glasmio-core", version.ref = "glasmio" }
+glasmio-glass = { group = "io.github.neoruaa.glasmio", name = "glasmio-glass", version.ref = "glasmio" }
+glasmio-ui = { group = "io.github.neoruaa.glasmio", name = "glasmio-ui", version.ref = "glasmio" }
+glasmio-scaffold = { group = "io.github.neoruaa.glasmio", name = "glasmio-scaffold", version.ref = "glasmio" }
+glasmio-preference = { group = "io.github.neoruaa.glasmio", name = "glasmio-preference", version.ref = "glasmio" }
