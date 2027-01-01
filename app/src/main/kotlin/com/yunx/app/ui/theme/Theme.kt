@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.android.material.color.utilities.Hct
 import com.google.android.material.color.utilities.SchemeTonalSpot
+import io.github.neoruaa.glasmio.core.GlasmioTheme
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -347,12 +348,21 @@ fun ComposeEmptyActivityTheme(
         else -> lightScheme
     }
 
-    MaterialTheme(
+    // 液态玻璃接入：GlasmioTheme 提供玻璃所需的颜色/外观/形状局部量，
+    // 并在内部安装一份 MaterialTheme；下面再包一层本项目原有的 MaterialTheme
+    // （colorScheme / ExpressiveShapes / Typography 全部沿用），既有的 Material 组件观感不变。
+    GlasmioTheme(
+        isDark = isDark,
         colorScheme = colorScheme,
-        shapes = ExpressiveShapes,
-        typography = Typography,
-        content = content
-    )
+        appearance = currentGlassAppearance(),
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = ExpressiveShapes,
+            typography = Typography,
+            content = content
+        )
+    }
 }
 
 /**

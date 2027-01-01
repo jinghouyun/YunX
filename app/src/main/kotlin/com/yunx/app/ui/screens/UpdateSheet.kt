@@ -44,12 +44,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +60,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yunx.app.R
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
+import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import com.yunx.app.data.update.UpdateChecker
 
 /** Release 说明里没给 html_url 时的兜底跳转地址 */
@@ -94,16 +96,17 @@ fun UpdateSheet(
     onIgnore: () -> Unit
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // 说明里有没有「[网盘下载](...)」条目：它决定主按钮与次级入口的形态
     val netdiskUrl = remember(release.body) { UpdateChecker.netdiskDownloadUrl(release.body) }
     // GitHub 下载方式选择弹窗（命中网盘链接时，直连/镜像/页面被折叠进这一个入口）
     var showGithubOptions by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
+    // Glasmio 液态玻璃底部弹层：fitContent = true 呈现为短内容玻璃面板（中号玻璃材质）。
+    GlasmioBottomSheet(
         onDismissRequest = onLater,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        visible = true,
+        fitContent = true,
+        skipPartiallyExpanded = true
     ) {
         Column(
             modifier = Modifier
@@ -283,10 +286,17 @@ fun UpdateSheet(
 
     // GitHub 下载方式（只有命中网盘链接时才用得到）：直连 / 镜像站 / 打开页面
     if (showGithubOptions) {
-        AlertDialog(
+        GlasmioAlertDialog(
             onDismissRequest = { showGithubOptions = false },
-            title = { Text(stringResource(R.string.vm_update_github_download)) },
-            text = {
+            title = stringResource(R.string.vm_update_github_download),
+            buttons = listOf(
+                GlasmioAlertButtonSpec(
+                    label = stringResource(R.string.vm_cancel),
+                    onClick = { showGithubOptions = false },
+                    role = GlasmioAlertButtonRole.Cancel,
+                )
+            ),
+        ) {
                 Column {
                     Button(
                         onClick = {
@@ -340,12 +350,6 @@ fun UpdateSheet(
                         Text(stringResource(R.string.vm_update_open_github_page))
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showGithubOptions = false }) {
-                    Text(stringResource(R.string.vm_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        )
+        }
     }
 }

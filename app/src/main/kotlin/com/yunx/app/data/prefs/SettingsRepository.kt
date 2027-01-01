@@ -363,6 +363,34 @@ class SettingsRepository(context: Context) {
             prefs.edit().putLong("theme_seed_color", value).apply()
         }
 
+    /** 液态玻璃（Glasmio）总开关：关闭后保留背景模糊但移除液态折射；默认开启 */
+    var liquidGlassEnabled: Boolean
+        get() = prefs.getBoolean("glass_enabled", true)
+        set(value) {
+            prefs.edit().putBoolean("glass_enabled", value).apply()
+        }
+
+    /** 玻璃强度（Glasmio glassDiffusion，0=通透 .. 1=磨砂，0.5 为原生默认值） */
+    var glassDiffusion: Float
+        get() = prefs.getFloat("glass_diffusion", DEFAULT_GLASS_DIFFUSION).coerceIn(0f, 1f)
+        set(value) {
+            prefs.edit().putFloat("glass_diffusion", value.coerceIn(0f, 1f)).apply()
+        }
+
+    /** 降低透明度：开启后玻璃退回不透明表面（读得清，牺牲折射与模糊） */
+    var glassReduceTransparency: Boolean
+        get() = prefs.getBoolean("glass_reduce_transparency", false)
+        set(value) {
+            prefs.edit().putBoolean("glass_reduce_transparency", value).apply()
+        }
+
+    /** 玻璃按采样到的背景自适应明暗（Glasmio adaptiveColorScheme） */
+    var glassAdaptiveColor: Boolean
+        get() = prefs.getBoolean("glass_adaptive_color", false)
+        set(value) {
+            prefs.edit().putBoolean("glass_adaptive_color", value).apply()
+        }
+
     /**
      * 自定义 GitHub 下载镜像前缀（如 "https://gh.dpik.top/"）。
      * null/空字符串表示使用内置默认镜像（UpdateChecker.MIRROR_PREFIX）。
@@ -471,5 +499,8 @@ class SettingsRepository(context: Context) {
 
         /** 默认主题种子色：Material Blue（与内置默认方案一致） */
         const val DEFAULT_SEED_COLOR = 0xFF415F91L
+
+        /** 液态玻璃强度默认值（Glasmio 原生默认 0.5：Clear 到 Tinted 的中点） */
+        const val DEFAULT_GLASS_DIFFUSION = 0.5f
     }
 }
