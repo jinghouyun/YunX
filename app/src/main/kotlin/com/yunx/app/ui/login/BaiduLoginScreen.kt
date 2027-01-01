@@ -26,6 +26,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarHost
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.ui.SnackbarController
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
 import androidx.compose.foundation.clickable
@@ -44,7 +45,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -242,7 +242,7 @@ fun BaiduLoginScreen(
 
     // 风控温馨提示弹窗（进入登录页优先展示）：勾选「已阅读」后才能继续
     if (showRiskDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             // 不允许点外部/返回键关掉：这是使用前必须确认的前置提示
             onDismissRequest = {},
             icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
@@ -290,7 +290,7 @@ fun BaiduLoginScreen(
 
     // 登录教程弹窗
     if (showTutorial) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showTutorial = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             title = { Text(stringResource(R.string.lg_login_tutorial)) },
@@ -323,7 +323,7 @@ fun BaiduLoginScreen(
 
     // 手动输入 Cookie 弹窗
     if (showCookieDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
             title = { Text(stringResource(R.string.lg_manual_cookie)) },
             text = {

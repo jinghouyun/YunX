@@ -55,13 +55,10 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -90,6 +87,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.BaiduAccountEntity
 import com.yunx.app.data.db.C139AccountEntity
@@ -858,10 +859,10 @@ fun DriveScreen(
 
     // GitHub 卡片「更多」菜单：浏览我的主页 / 配置 Token / 清除 Token（清除由上层做二次确认）
     if (showGitHubSheet) {
-        val sheetState = rememberModalBottomSheetState()
-        ModalBottomSheet(
+        GlasmioBottomSheet(
             onDismissRequest = { showGitHubSheet = false },
-            sheetState = sheetState
+            skipPartiallyExpanded = true,
+            fitContent = true,
         ) {
             Column(modifier = Modifier.padding(bottom = 24.dp)) {
                 Text(
@@ -955,18 +956,9 @@ private fun DriveAccountCard(
     }
 
     if (onClick != null) {
-        Card(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            shape = cardShape,
-            colors = cardColors
-        ) { content() }
+        GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(cardShape), onClick = onClick)  { content() }
     } else {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = cardShape,
-            colors = cardColors
-        ) { content() }
+        GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(cardShape))  { content() }
     }
 }
 
@@ -1159,7 +1151,7 @@ private fun DriveSortDialog(
     // 列表高度跟着屏幕走：竖屏能多显示几行，横屏/小屏自动缩到约 42% 屏高，
     // 否则 11 行顶出去会把「完成」按钮挤出可视区。
     val maxListHeight = (LocalConfiguration.current.screenHeightDp * 0.42f).dp
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.csb_drive_sort_title)) },
         text = {

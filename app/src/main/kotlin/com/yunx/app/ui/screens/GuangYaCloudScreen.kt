@@ -19,6 +19,7 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.platform.LocalContext
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.ui.SnackbarController
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -54,7 +55,6 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -505,7 +505,7 @@ fun GuangYaCloudScreen(
     }
 
     if (viewModel.isOperating) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { },
             confirmButton = { },
             dismissButton = {

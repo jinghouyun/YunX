@@ -19,6 +19,9 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.util.AppStrings
 import androidx.compose.foundation.clickable
@@ -35,7 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -89,13 +91,7 @@ internal fun AccountListSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(modifier = Modifier.height(8.dp))
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = Modifier.fillMaxWidth()) {
         Column {
             accounts.forEachIndexed { index, account ->
                 if (index > 0) HorizontalDivider()
@@ -216,7 +212,7 @@ private fun AccountRow(
 
     if (showRename) {
         var input by remember(account.id) { mutableStateOf(account.remark) }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRename = false },
             title = { Text(stringResource(R.string.sh_rename_remark)) },
             text = {
@@ -250,7 +246,7 @@ private fun AccountRow(
     }
 
     if (showRemove) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRemove = false },
             title = { Text(stringResource(R.string.sh_logout_account)) },
             text = {

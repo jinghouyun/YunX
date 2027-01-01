@@ -56,7 +56,6 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.SwitchAccount
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,6 +88,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.gopeed.GopeedEngine
 import com.yunx.app.data.prefs.SettingsRepository
@@ -202,12 +203,7 @@ fun DownloadSettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.download_settings_page_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -405,7 +401,7 @@ fun DownloadSettingsScreen(
     // 最大同时下载任务数
     if (showConcurrencyDialog) {
         val options = listOf(1, 2, 3, 5, 8)
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showConcurrencyDialog = false },
             title = { Text(stringResource(R.string.dialog_max_tasks_title)) },
             text = {
@@ -471,7 +467,7 @@ fun DownloadSettingsScreen(
             tempSelected == null -> speedLimitBps > 0 && speedLimitBps !in presets
             else -> false
         }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showSpeedDialog = false },
             title = { Text(stringResource(R.string.dialog_speed_limit_title)) },
             text = {
@@ -556,7 +552,7 @@ fun DownloadSettingsScreen(
     // 失败自动重试次数
     if (showRetryDialog) {
         val options = listOf(0, 1, 2, 3, 5, 8, 10)
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRetryDialog = false },
             title = { Text(stringResource(R.string.dialog_auto_retry_title)) },
             text = {
@@ -599,7 +595,7 @@ fun DownloadSettingsScreen(
 
     // 锁屏保持下载：引导加入「忽略电池优化」白名单
     if (showBatteryDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showBatteryDialog = false },
             title = { Text(stringResource(R.string.dialog_battery_title)) },
             text = {
@@ -678,7 +674,7 @@ private fun BaiduP2pSettingsDialog(
     var kbpsText by remember { mutableStateOf(slowKbps.toString()) }
     var minRemainText by remember { mutableStateOf(minRemainKb.toString()) }
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_baidu_download)) },
         text = {

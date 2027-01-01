@@ -19,53 +19,47 @@
 package com.yunx.app.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
+import io.github.neoruaa.glasmio.ui.GlasmioSheetState
+import io.github.neoruaa.glasmio.ui.GlasmioSheetValue
+import io.github.neoruaa.glasmio.ui.rememberGlasmioSheetState
 
 internal val LocalFileOperationBusy = staticCompositionLocalOf { false }
 
 /** 在状态迁移前阻止隐藏，避免只拦截回调后面板已经消失。 */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun rememberOperationSheetState(busy: Boolean): SheetState {
+internal fun rememberOperationSheetState(busy: Boolean): GlasmioSheetState {
     val currentBusy by rememberUpdatedState(busy)
-    return rememberModalBottomSheetState(
+    return rememberGlasmioSheetState(
         skipPartiallyExpanded = true,
-        confirmValueChange = { it != SheetValue.Hidden || !currentBusy }
+        dragEnabled = !currentBusy,
+        confirmValueChange = { it != GlasmioSheetValue.Hidden || !currentBusy }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun OperationSheet(
     busy: Boolean,
     onDismiss: () -> Unit,
-    sheetState: SheetState = rememberOperationSheetState(busy),
+    sheetState: GlasmioSheetState = rememberOperationSheetState(busy),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    ModalBottomSheet(
+    GlasmioBottomSheet(
         sheetState = sheetState,
         onDismissRequest = { if (!busy) onDismiss() },
-        sheetGesturesEnabled = !busy,
-        properties = ModalBottomSheetProperties(
-            shouldDismissOnBackPress = !busy,
-            shouldDismissOnClickOutside = !busy
-        ),
-        containerColor = MaterialTheme.colorScheme.surface
+        dismissOnBackPress = !busy,
+        dismissOnClickOutside = !busy,
+        skipPartiallyExpanded = true,
+        fitContent = true,
     ) {
         CompositionLocalProvider(LocalFileOperationBusy provides busy) {
             Column(Modifier.weight(1f, fill = false)) { content() }

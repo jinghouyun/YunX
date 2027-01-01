@@ -56,7 +56,6 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -101,6 +100,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.BookmarkEntity
 import com.yunx.app.data.network.SharePlatform
@@ -544,7 +545,7 @@ fun ShareDetailScreen(
     // 百度 >300MB 限速提示弹窗（解析页百度分享下载，可勾选不再显示）
     if (showBaiduLimitDialog) {
         var neverShow by remember { mutableStateOf(baiduLimitDismissed) }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showBaiduLimitDialog = false },
             title = { Text(stringResource(R.string.rs_large_file_title)) },
             text = {
@@ -584,7 +585,7 @@ fun ShareDetailScreen(
 
     // 批量处理中：加载弹窗（批量下载显示获取进度，如 "正在获取下载链接 2/5"；可中断）
     if (viewModel.isBatchWorking) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { },
             confirmButton = { },
             dismissButton = {
@@ -722,14 +723,7 @@ private fun GuestBrowseNotice(platform: SharePlatform) {
 
 @Composable
 internal fun BackToParentItem(onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large), onClick = onClick)  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -841,8 +835,7 @@ internal fun ShareFileRow(
     /** 列表项动画等（调用方传入 Modifier.animateItem()） */
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier
+    GlasmioCard(modifier = (modifier
             .fillMaxWidth()
             // ★ 必须先裁到卡片圆角再挂点击/长按：combinedClickable 位于 Card 的 Surface 之外，
             //   不裁剪的话点击与长按涟漪会画到圆角之外（四角溢出）。
@@ -850,16 +843,7 @@ internal fun ShareFileRow(
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            }
-        )
-    ) {
+            )).clip(shape))  {
         // ★ 行内容交给 Material 3 的 ListItem（不再手写 Row + Column）：
         //   行高、内边距、标题/副标题字号层级由组件按 M3 规范给出，七个网盘页与本页共用同一形态。
         //   外层保留 Card 负责圆角、选中底色与涟漪裁剪，故 ListItem 容器设为透明。

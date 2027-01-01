@@ -107,6 +107,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.ui.theme.effectsDefault
 import com.yunx.app.ui.theme.effectsFast
@@ -396,17 +397,10 @@ private fun FactChip(text: String) {
 /** 开源仓库入口卡片 */
 @Composable
 private fun GitHubCard(context: Context) {
-    Card(
-        onClick = {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large), onClick = {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.GITHUB_REPO))
             context.startActivity(intent)
-        },
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+        })  {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -458,19 +452,13 @@ private fun GitHubCard(context: Context) {
  */
 @Composable
 private fun QQGroupPill(context: Context) {
-    Card(
-        onClick = {
+    GlasmioCard(modifier = Modifier.clip(CircleShape), onClick = {
             // 优先拉起 QQ 群卡片（openQQGroup 内部靠 ActivityNotFoundException 判断有没有 QQ），失败才复制群号
             if (!AppLinks.openQQGroup(context)) {
                 copyToClipboard(context, AppLinks.QQ_GROUP)
                 Toast.makeText(context, AppStrings.get(R.string.rs_qq_not_installed, AppLinks.QQ_GROUP), Toast.LENGTH_SHORT).show()
             }
-        },
-        shape = CircleShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+        })  {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -577,13 +565,7 @@ private fun TermsCard(
     title: String,
     paragraphs: List<String>
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

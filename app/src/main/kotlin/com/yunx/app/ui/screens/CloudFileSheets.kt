@@ -63,7 +63,6 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -99,6 +98,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.network.model.ShareExpire
 import com.yunx.app.data.network.model.ShareFile
@@ -345,7 +345,7 @@ internal fun CreateFolderDialog(
     var touched by remember { mutableStateOf(false) }
     val error = cloudNameError(name)
     val showError = touched && error != null
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.csa_create_folder)) },
         text = {
@@ -966,7 +966,7 @@ internal fun ShareResultDialog(
         }
     }
     val shareTextCopiedMessage = stringResource(R.string.csa_share_text_copied)
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.csa_share_success)) },
         text = {
@@ -1267,7 +1267,7 @@ internal fun rememberUploadPicker(onPicked: (List<Uri>) -> Unit): () -> Unit {
  */
 @Composable
 internal fun UploadProgressDialog(progress: UploadProgress, onCancel: () -> Unit) {
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = { },
         title = {
             Text(

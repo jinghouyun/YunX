@@ -72,7 +72,6 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -109,6 +108,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.DownloadTaskEntity
 import com.yunx.app.data.download.DownloadSaver
@@ -344,7 +345,7 @@ fun DownloadScreen(
         // 只要库里记着已保存的文件路径就给「同时删除」选项：历史上「完成瞬间被暂停」
         // 会把任务写成 PAUSED，此时文件已在下载目录里，旧的 COMPLETED 判断会让它删不掉（issue #245）
         val hasCompletedFile = tasks.any { it.savePath.isNotBlank() }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showDeleteAllConfirm = false },
             title = { Text(stringResource(R.string.dl_delete_all_title)) },
             text = {
@@ -474,7 +475,7 @@ private fun DeleteConfirmDialog(
     // 同上：PAUSED/FAILED 但库里已有 savePath 的遗留任务也要能连带删掉已保存的文件
     val hasLocalFile = task.savePath.isNotBlank()
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dl_delete_task_title)) },
         text = {
@@ -622,13 +623,7 @@ private fun FolderDownloadGroup(
         it.status == DownloadTaskEntity.STATUS_DOWNLOADING || it.status == DownloadTaskEntity.STATUS_PENDING
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column {
             // 头部：点击展开/收起
             Row(
@@ -910,7 +905,7 @@ private fun DownloadSubTaskRow(
 
         // 长按任务行弹出操作菜单（复制直链 / 重新下载 / 删除）
         if (showMenu) {
-            AlertDialog(
+            YunXGlassAlertDialog(
                 onDismissRequest = { showMenu = false },
                 title = {
                     Text(
@@ -1000,19 +995,13 @@ private fun DownloadTaskCard(
     // 长按任务卡弹出操作菜单（复制直链 / 重新下载 / 删除）
     var showMenu by remember { mutableStateOf(false) }
 
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = (Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .combinedClickable(
                 onClick = {},
                 onLongClick = { showMenu = true }
-            ),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            )).clip(MaterialTheme.shapes.large))  {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
@@ -1195,7 +1184,7 @@ private fun DownloadTaskCard(
 
         // 长按任务卡弹出操作菜单（复制直链 / 重新下载 / 删除）
         if (showMenu) {
-            AlertDialog(
+            YunXGlassAlertDialog(
                 onDismissRequest = { showMenu = false },
                 title = {
                     Text(
@@ -1416,7 +1405,7 @@ private fun AddDownloadDialog(
     }
     val isMagnet = MagnetLink.isMagnet(url)
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dl_add_task)) },
         text = {

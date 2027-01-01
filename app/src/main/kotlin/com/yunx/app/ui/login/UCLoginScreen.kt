@@ -26,6 +26,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarHost
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.ui.SnackbarController
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -200,7 +200,7 @@ fun UCLoginScreen(
     }
 
     if (showTutorial) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showTutorial = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             title = { Text(stringResource(R.string.lg_login_tutorial)) },
@@ -218,7 +218,7 @@ fun UCLoginScreen(
     }
 
     if (showCookieDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
             title = { Text(stringResource(R.string.lg_manual_cookie)) },
             text = {

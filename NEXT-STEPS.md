@@ -3,7 +3,24 @@
 > 面向接手这份工作的其他 AI / 后续会话。所有改动都在 `glasmio-ui` 分支。
 > 构建环境与约束见文末，**动手前先读完**。
 
-## 0. 已完成的两步收尾（本次已验证）
+## 0. 收尾已全部完成（2027-01-01）
+
+> 剩余项（渐变壁纸、底部弹层、弹窗、卡片、两个 Activity 的宿主）已全部落地，
+> 全量 `bash build-apk.sh` → **BUILD SUCCESSFUL in 5m 12s**，Kotlin 编译 0 error。
+> 下面第 3 节保留原计划文本 + 实际做法对照，供后续核对。
+
+### 0.1 本次新增内容
+
+| 项 | 做法 |
+|---|---|
+| 玻璃采样背景 | `YunXGlassHost` 改走 `GlasmioBackdropHost(sampledContent = …)`，采样层是随 `GlasmioTheme.colors.groupedBackground` 经 `lerp` 派生的四色线性渐变壁纸（深色 0xFF3D6B99/0xFF12213A/0xFF4A7FB5，浅色 0xFF7FB3E8/0xFFF4F9FD/0xFF9CC6F0），玻璃的模糊/折射这才真正可见 |
+| 底部弹层 14 处 | 全部 `ModalBottomSheet` → `GlasmioBottomSheet(skipPartiallyExpanded = true, fitContent = true)`；`OperationSheet` 的 `rememberOperationSheetState` 改返回 `GlasmioSheetState`（`hide()` 仍 suspend，调用方零改动） |
+| 弹窗 77 处 | 新增 `ui/components/GlassDialogs.kt` 的 `YunXGlassAlertDialog`（与 M3 `AlertDialog` 签名一一对应，内部转 `GlasmioAlertDialog`），调用处只做重命名，业务逻辑零改动；`shape/containerColor/properties` 三个 M3 参数保留签名但不再生效 |
+| 卡片 55 处 | 全部 `Card(` → `GlasmioCard`；M3 的 `shape` 折叠进 `modifier.clip(shape)` 保形，`colors/elevation/border` 交给玻璃面板统一处理（这两处特殊：`SupportScreen` 的翻牌卡、`HistoryScreen` 的多选行，选中态改由内容层表达） |
+| Activity 宿主 | `CrashActivity` / `FloatResolveActivity` 的 `setContent` 内补 `YunXGlassHost` |
+| 未做（有意） | `GlasmioTopBar` 替换 `TopAppBar`：需重构各屏 `scrollBehavior` 管线，收益低风险高；且顶栏已套 `GlassSurface` 玻璃面板 |
+
+### 0.2 原两步收尾（已验证）
 
 1. **GitHub 远程分支可编译**：全新 `git clone -b glasmio-ui https://github.com/jinghouyun/YunX.git`
    后执行 `bash build-apk.sh` → `BUILD SUCCESSFUL`（2027-01-01，云主机 vm，6m32s）。
@@ -37,18 +54,18 @@
 | `ui/screens/UpdateSheet.kt` | `ModalBottomSheet` → `GlasmioBottomSheet(visible = true, fitContent = true, skipPartiallyExpanded = true)`；内部 GitHub 下载方式 `AlertDialog` → `GlasmioAlertDialog` |
 | `res/values*/strings_glass.xml`（新 ×5） | 新增 9 条文案（简中 / 繁中 / en / ja / fr），独立文件避免动大 strings.xml |
 
-## 3. 还没做（下一步按顺序）
+## 3. 原计划清单与最终落地对照
 
-1. **真机验证**：本次只做到「编译通过」，没有真机/模拟器。装到 API 33+ 真机看：
-   - 启动是否正常（重点：`GlasmioTheme` 包在 `ComposeEmptyActivityTheme` 里；`CrashActivity` / `FloatResolveActivity` 没有 `YunXGlassHost`，目前不用玻璃控件所以没事，若以后在它们里用玻璃控件必须补宿主）；
+1. **真机验证（仍待做，环境无设备）**：装到 API 33+ 真机看：
+   - 启动是否正常（`GlasmioTheme` 包在 `ComposeEmptyActivityTheme` 里；`CrashActivity` / `FloatResolveActivity` 已补 `YunXGlassHost`）；
    - 顶栏玻璃在折叠滚动时的高度/圆角；
    - `GlasmioNavigationBar` 与旧 `ShortNavigationBar` 的高度差（旧 80dp，新胶囊 + navigationBarsPadding），检查内容区 `innerPadding` 是否被挡住；
    - 弹窗关闭动画：`SafetyNoticeDialog` 已按文档保持挂载；MainScreen 里两个 token 弹窗已保持挂载；`UpdateSheet` 仍是在 `if (showUpdateSheet)` 里挂载的（卸载即关，无退出动画，可改为常驻 + `visible` 参数）。
-2. **其余底部弹层**：全项目还有约 99 处 `ModalBottomSheet`（`ui/components/OperationSheet.kt` 是公共封装，但调用方直接持有 `SheetState` 并调 `hide()/expand()`，要换成 `GlasmioBottomSheet` 需同步改调用方的状态机，建议先改 `OperationSheet` + 一两个页面试点）。`GlasmioBottomSheet` 的 `SheetState` 是它自己的类型，不要混用 Material3 的 `SheetState`。
-3. **其余页面卡片**：约 100 处 `Card(`。建议把常用行容器/卡片换成 `GlasmioCard`（注意其 content 是 `BoxScope`，不带 `shape` 参数，分组列表的 `listGroupShape` 无法直接用），从 `ResolveScreen`、`DownloadScreen`、`SettingsScreen` 的 `SettingsRow` 入手。
-4. **其余弹窗**：`AlertDialog(` 还有不少（公告弹窗 `AnnouncementPopupDialog`、`CloudFileSheets`、`ResolveScreen` 等），逐个换 `GlasmioAlertDialog` 时注意：`title/message` 只能是 String，富文本放 content 插槽；富按钮用 `buttons = listOf(GlasmioAlertButtonSpec(...))`；`visible` 驱动才能有退出动画。
-5. **玻璃采样背景**：现在 `YunXGlassHost` 采样纯色 `groupedBackground`，玻璃能显示高光/阴影/折射边缘，但页面是平铺纯色所以「模糊」不明显。想要 iOS 27 那种通透感，可把 `sampledContent` 换成柔和的渐变/图案壁纸，或让各页背景半透明露出采样层。
-6. 可选项：`GlasmioTopBar` 替代 Material `TopAppBar`（需要重构各屏 `scrollBehavior` 参数，工作量大，暂未动）。
+2. **其余底部弹层 → 已全部完成**：实际只有 14 处（不是约 99 处）。`OperationSheet` 先把状态机换成 `GlasmioSheetState`，其余 13 处（`HistoryScreen`、`CloudFileSheets`×3、`ResolveFileActionSheet`、`QuarkAccountSheet`、10 个账号弹层、`DriveScreen`、`DownloadEngineScreen`）逐个转换，原 `sheetNestedScroll` 防抽动逻辑弃用（Glasmio 自带 overscroll 仲裁）。
+3. **其余页面卡片 → 已全部完成**：实际 55 处 / 38 文件。`GlasmioCard` 无 `shape/colors`，`shape` 统一折叠成 `modifier.clip(shape)`，`listGroupShape` 在弹层内由 Glasmio 自动分组取代。
+4. **其余弹窗 → 已全部完成**：实际 77 处 / 37 文件，见 0.1 的包装器方案。已知取舍：包在 `if (showX)` 里的弹窗关闭时无退场动画（要动画需常驻 + `visible` 驱动）；`MainScreen`/`SafetyNoticeDialog`/`UpdateSheet` 三处文案用 `GlasmioAlertButtonSpec` 胶囊按钮，其余 77 处仍用项目内 M3 `TextButton`，两种风格并存。
+5. **玻璃采样背景 → 已完成**：见 0.1，纯色换成四色渐变壁纸。
+6. 可选项（未做）：`GlasmioTopBar` 替代 Material `TopAppBar`。
 
 ## 4. 硬约束（写进提示词）
 
@@ -56,7 +73,7 @@
 - **工具链**：`JAVA_HOME=/home/user/.local/jdk-21`、`ANDROID_HOME=/home/user/.local/android-sdk`
 - **一键脚本**：仓库根目录 `bash build-apk.sh`（会自己 unset 代理并设环境）；产物 `app/build/outputs/apk/debug/app-debug.apk`；一次全量约 3–5 分钟
 - **Glasmio 源码**：`/home/user/.local/glasmio-src`（直接读它的 API 源码，别猜方法名；文档在 `docs/components.md`、`docs/backdrop.md`）
-- **分支**：`glasmio-ui`；推 GitHub 走 GitHub OAuth 插件的 `push_files`，不要用 `git push`（没有凭据，会触发设备授权）
+- **分支**：`glasmio-ui`；云主机上没有 GitHub 凭据（`GITHUB_TOKEN` 为空、无 credential helper、无 SSH key），所以 `git push` 用不了。推送有两条路：① 在用户本地电脑（`gh` 已登录 jinghouyun）对补丁做 `git am` 后 push；② GitHub OAuth 插件的 `push_files`（必须传**完整文件内容**，62 个文件约 1.6MB，只能分批多轮推）
 - **不要动**：minSdk 31、material3 1.4.0（= compose BOM 2026.09.00、foundation 1.12.1）、已修好的 Motion / Loading / Theme 兼容写法（除非确认 Glasmio 需要）
 - **每改一块就编一次**：`bash build-apk.sh`，别攒着一次性编
 

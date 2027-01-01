@@ -19,6 +19,9 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.util.AppStrings
 
@@ -79,26 +82,15 @@ fun UCAccountSheet(
     }
     // ModalBottomSheet 为独立窗口，需自带 Snackbar 宿主
     val snackbarHostState = rememberGlobalSnackbarHostState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scrollState = rememberScrollState()
-    val sheetNestedScroll = remember(scrollState) {
-        object : NestedScrollConnection {
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                val dy = available.y
-                if (dy > 0 && scrollState.value >= scrollState.maxValue) return Offset(0f, dy)
-                return Offset.Zero
-            }
-        }
-    }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface) {
+    GlasmioBottomSheet(onDismissRequest = onDismiss, skipPartiallyExpanded = true, fitContent = true,) {
         Column(
             modifier = Modifier.fillMaxWidth()
                 .then(if (showFullCookie) Modifier.fillMaxHeight() else Modifier)
                 // ★ 纵向滚动无条件挂上：原来只在「展开全部」时才挂，横屏等高度不足时整张弹窗会卡死
                 //   （下方内容在屏幕外又滑不动）；内容不足一屏时 verticalScroll 仍按内容包裹，外观不变
                 .verticalScroll(scrollState)
-                .nestedScroll(sheetNestedScroll)
                 .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 32.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -122,8 +114,7 @@ fun UCAccountSheet(
             Spacer(modifier = Modifier.height(24.dp))
             Text(stringResource(R.string.sh_login_info), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(8.dp))
-            Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     InfoRow(label = stringResource(R.string.sh_login_time), value = loginTime)
                     Spacer(modifier = Modifier.height(12.dp))

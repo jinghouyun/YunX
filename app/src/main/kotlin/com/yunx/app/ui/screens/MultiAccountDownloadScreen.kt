@@ -33,7 +33,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +60,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.prefs.SettingsRepository
 import com.yunx.app.ui.SnackbarController
@@ -116,12 +117,7 @@ fun MultiAccountDownloadScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth())  {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.dl_ma_intro),
@@ -207,7 +203,7 @@ fun MultiAccountDownloadScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     }
 
     pendingRisk?.let { risk ->
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { pendingRisk = null },
             title = { Text(stringResource(risk.titleRes)) },
             text = { Text(stringResource(risk.messageRes)) },
@@ -274,8 +270,7 @@ private fun MultiAccountSwitchRow(
     //   尾部 Switch 自己不处理点击 —— 这样 TalkBack 读出来的是「多账号下载，已开启」，
     //   而不是一个没有名字、也不知道开的是什么的开关。
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = (Modifier
             .fillMaxWidth()
             .clip(shape)
             .toggleable(
@@ -286,12 +281,7 @@ private fun MultiAccountSwitchRow(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
                 onValueChange = onCheckedChange
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            )).clip(shape))  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

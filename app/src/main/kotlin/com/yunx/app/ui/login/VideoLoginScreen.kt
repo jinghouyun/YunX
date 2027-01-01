@@ -43,7 +43,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -76,6 +75,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import androidx.compose.ui.draw.clip
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.network.video.VideoPlatform
 import com.yunx.app.ui.SnackbarController
@@ -412,7 +414,7 @@ fun VideoLoginScreen(
 
     // 登录教程弹窗
     if (showTutorial) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showTutorial = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             title = { Text(stringResource(R.string.lg_login_tutorial)) },
@@ -445,7 +447,7 @@ fun VideoLoginScreen(
 
     // 手动输入 Cookie 弹窗
     if (showCookieDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { if (!isSavingManual) showCookieDialog = false },
             title = { Text(stringResource(R.string.lg_manual_cookie)) },
             text = {
@@ -585,13 +587,7 @@ private fun ManualCookieLoginScreen(
                 .padding(20.dp)
         ) {
             // 先把「为什么没有网页登录」讲清楚，否则用户会以为功能坏了
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
+            GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(

@@ -45,7 +45,6 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,6 +79,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.network.Pan123Constants
 import com.yunx.app.ui.SnackbarController
@@ -298,7 +298,7 @@ fun Pan123LoginScreen(
 
     // 登录教程弹窗（网页登录的说明；账号密码模式用不到）
     if (showTutorial && mode == MODE_WEB) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showTutorial = false },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             title = { Text(stringResource(R.string.lg_login_tutorial)) },
@@ -335,7 +335,7 @@ fun Pan123LoginScreen(
 
     // 手动输入 Token 弹窗
     if (showTokenDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { if (!isSavingManual) showTokenDialog = false },
             title = { Text(stringResource(R.string.lg_manual_token)) },
             text = {

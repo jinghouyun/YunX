@@ -94,6 +94,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.data.db.AppDatabase
 import com.yunx.app.data.download.DownloadManagerHolder
@@ -143,6 +145,7 @@ import kotlinx.coroutines.flow.map
 import com.yunx.app.data.prefs.SettingsRepository
 import com.yunx.app.ui.items.logoRes
 import com.yunx.app.ui.theme.ComposeEmptyActivityTheme
+import com.yunx.app.ui.theme.YunXGlassHost
 import com.yunx.app.ui.viewmodel.ResolveUiState
 import com.yunx.app.ui.viewmodel.ResolveViewModel
 import androidx.compose.ui.platform.LocalDensity
@@ -183,9 +186,10 @@ class FloatResolveActivity : ComponentActivity() {
 
         setContent {
             ComposeEmptyActivityTheme {
-                val viewModel: ResolveViewModel = viewModel(
-                    factory = ResolveViewModel.Factory.createDefault(this)
-                )
+                YunXGlassHost {
+                    val viewModel: ResolveViewModel = viewModel(
+                        factory = ResolveViewModel.Factory.createDefault(this)
+                    )
 
                 // 监听下载入队事件：入队后弹轻提示并直接关闭退出悬浮窗
                 LaunchedEffect(viewModel.downloadStarted) {
@@ -213,6 +217,7 @@ class FloatResolveActivity : ComponentActivity() {
                     focusTrigger = focusTrigger.value,
                     onClose = { finish() }
                 )
+                }
             }
         }
     }
@@ -605,13 +610,7 @@ private fun FloatClipboardSuggestCard(
     onPaste: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+    GlasmioCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (platformLogo != null) {

@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.data.prefs.LinkOpenTarget
 import com.yunx.app.data.prefs.SettingsRepository
@@ -120,12 +121,7 @@ fun LinkOpenScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth())  {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.vm_link_open_intro),
@@ -157,19 +153,13 @@ fun LinkOpenScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
             // 一键跳到系统的关联页：免选择器的唯一落地方式（域名验证做不到，只能手动关联）
             val rowInteraction = remember { MutableInteractionSource() }
-            Card(
-                modifier = Modifier
+            GlasmioCard(modifier = (Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.large)
                     .clickable(
                         interactionSource = rowInteraction,
                         indication = ripple(bounded = true)
-                    ) { openLinkHandlingSettings(context) },
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
+                    ) { openLinkHandlingSettings(context) }).clip(MaterialTheme.shapes.large))  {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -255,8 +245,7 @@ private fun LinkOpenRow(
     //   尾部 Switch 自己不处理点击 —— 这样 TalkBack 读出来的是「夸克网盘，已开启」，
     //   而不是一个没有名字、也不知道开的是什么的开关。
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = (Modifier
             .fillMaxWidth()
             .clip(shape)
             .toggleable(
@@ -265,12 +254,7 @@ private fun LinkOpenRow(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
                 onValueChange = onCheckedChange
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            )).clip(shape))  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

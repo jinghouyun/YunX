@@ -62,6 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.MainActivity
 import com.yunx.app.R
 import com.yunx.app.ui.GlobalSnackbarHost
@@ -70,6 +71,7 @@ import com.yunx.app.ui.items.CustomFabMenu
 import com.yunx.app.ui.items.FabMenuItem
 import com.yunx.app.ui.theme.ComposeEmptyActivityTheme
 import com.yunx.app.ui.theme.LocaleController
+import com.yunx.app.ui.theme.YunXGlassHost
 import com.yunx.app.util.AppStrings
 
 /**
@@ -90,7 +92,9 @@ class CrashActivity : ComponentActivity() {
             ?: AppStrings.get(R.string.vm_crash_unknown_error)
         setContent {
             ComposeEmptyActivityTheme {
-                CrashScreen(crashLog = crashLog)
+                YunXGlassHost {
+                    CrashScreen(crashLog = crashLog)
+                }
             }
         }
     }
@@ -159,12 +163,7 @@ private fun CrashScreen(crashLog: String) {
             )
             Spacer(modifier = Modifier.height(16.dp))
             // 崩溃报告（可滚动）
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = crashLog,
                     modifier = Modifier.padding(16.dp),

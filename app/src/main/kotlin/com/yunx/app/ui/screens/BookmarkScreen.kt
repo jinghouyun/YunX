@@ -60,7 +60,6 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -94,6 +93,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.BookmarkEntity
 import com.yunx.app.data.network.ShareLinkParser
@@ -320,16 +321,10 @@ private fun BookmarkRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (bookmark.platform.isNotBlank()) {
@@ -467,7 +462,7 @@ private fun AddBookmarkDialog(
         }
     }
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rs_add_bookmark)) },
         text = {
@@ -579,7 +574,7 @@ internal fun AddToBookmarkDialog(
     var customCategory by remember { mutableStateOf("") }
     val isCustom = selectedCategory == CUSTOM_CATEGORY
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rs_add_to_bookmark)) },
         text = {
@@ -675,7 +670,7 @@ private fun EditCategoryDialog(
         }
     }
 
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rs_edit_category)) },
         text = {
@@ -748,7 +743,7 @@ private fun BookmarkMenuDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -826,7 +821,7 @@ private fun HomeLabelDialog(
     onDismiss: () -> Unit
 ) {
     var text by remember(bookmark.id) { mutableStateOf(bookmark.homeLabel) }
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.rs_custom_icon_text)) },
         text = {

@@ -99,6 +99,8 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import androidx.compose.ui.draw.clip
 import com.yunx.app.R
 import com.yunx.app.ui.SnackbarController
 import com.yunx.app.util.AppStrings
@@ -221,13 +223,7 @@ fun SupportScreen(
             )
 
             // ---------- 免责说明（委婉） ----------
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                )
-            ) {
+            GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -685,22 +681,7 @@ private fun SponsorCodeCard(
     modifier: Modifier = Modifier
 ) {
     val frontness = (1f - backness).coerceIn(0f, 1f)
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = lerp(
-                MaterialTheme.colorScheme.surfaceContainerHighest,
-                MaterialTheme.colorScheme.surfaceContainerLow,
-                frontness
-            )
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = lerp(12.dp, 2.dp, frontness)),
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f * backness)
-        )
-    ) {
+    GlasmioCard(modifier = (modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

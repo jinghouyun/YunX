@@ -728,15 +728,9 @@ internal fun ColorPickerDialog(
     val valueLabel = stringResource(R.string.color_value)
 
     Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
+        GlasmioCard(modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            )
-        ) {
+                .padding(16.dp)) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())

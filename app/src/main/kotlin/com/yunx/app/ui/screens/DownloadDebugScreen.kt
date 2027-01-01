@@ -68,6 +68,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import androidx.compose.ui.draw.clip
 import com.yunx.app.R
 import com.yunx.app.data.db.DownloadTaskEntity
 import com.yunx.app.data.download.ChunkDebug
@@ -279,11 +281,7 @@ private fun DebugTaskCard(
         task.totalSize > 0 -> (task.downloadedSize.toFloat() / task.totalSize).coerceIn(0f, 1f)
         else -> 0f
     }
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
+    GlasmioCard(modifier = (modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
@@ -375,11 +373,7 @@ private fun ResourcePanel(resources: DownloadResourceDebug?) {
         HintText(stringResource(R.string.dl_loading))
         return
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.medium))  {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -423,11 +417,7 @@ private fun ChunkRow(chunk: ChunkDebug, onForceReconnect: () -> Unit) {
     val stuck = chunk.elapsedMs >= STUCK_MIN_AGE_MS &&
         chunk.bps <= 0L &&
         chunk.received < chunk.size
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.medium))  {
         Row(
             modifier = Modifier.padding(start = 12.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically

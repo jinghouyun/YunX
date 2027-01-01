@@ -19,6 +19,8 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.util.AppStrings
 
@@ -48,9 +50,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,6 +75,7 @@ import com.yunx.app.data.db.MultiAccountEntity
 import com.yunx.app.data.db.QuarkAccountEntity
 import com.yunx.app.ui.SnackbarController
 import com.yunx.app.ui.rememberGlobalSnackbarHostState
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -108,32 +109,16 @@ fun QuarkAccountSheet(
     }
 
     // 打开即完全展开，跳过半折叠状态
-    // ModalBottomSheet 为独立窗口，需自带 Snackbar 宿主
+    // 底部弹窗为独立窗口，需自带 Snackbar 宿主
     val snackbarHostState = rememberGlobalSnackbarHostState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // 内容滚动到底后继续上滑的滚动量直接消费，避免传给 Sheet 造成上下抽动
+    // 内容滚动到底后继续上滑的滚动量由 GlasmioBottomSheet 自身的 overscroll 处理
     val scrollState = rememberScrollState()
-    val sheetNestedScroll = remember(scrollState) {
-        object : NestedScrollConnection {
-            override fun onPostScroll(
-                consumed: Offset,
-                available: Offset,
-                source: NestedScrollSource
-            ): Offset {
-                val dy = available.y
-                if (dy > 0 && scrollState.value >= scrollState.maxValue) {
-                    return Offset(0f, dy)
-                }
-                return Offset.Zero
-            }
-        }
-    }
 
-    ModalBottomSheet(
+    GlasmioBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        skipPartiallyExpanded = true,
+        fitContent = true,
     ) {
         Column(
             modifier = Modifier
@@ -142,7 +127,6 @@ fun QuarkAccountSheet(
                 // ★ 纵向滚动无条件挂上：原来只在「展开全部」时才挂，横屏等高度不足时整张弹窗会卡死
                 //   （下方内容在屏幕外又滑不动）；内容不足一屏时 verticalScroll 仍按内容包裹，外观不变
                 .verticalScroll(scrollState)
-                .nestedScroll(sheetNestedScroll)
                 .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 32.dp)
         ) {
             // 用户信息
@@ -194,13 +178,7 @@ fun QuarkAccountSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     InfoRow(label = stringResource(R.string.sh_login_time), value = loginTime)
                     Spacer(modifier = Modifier.height(12.dp))

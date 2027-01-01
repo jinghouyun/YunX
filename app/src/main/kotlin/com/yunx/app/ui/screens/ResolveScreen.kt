@@ -62,7 +62,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -97,6 +96,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.BookmarkEntity
 import com.yunx.app.data.network.C139KoulingParser
@@ -500,7 +501,7 @@ fun ResolveScreen(
 
     // 获取下载直链加载弹窗（转存/取链需要时间，避免无反馈）
     if (viewModel.isFetchingDownloadLink) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { },
             confirmButton = { },
             title = { Text(stringResource(R.string.rs_fetch_link_title)) },
@@ -622,12 +623,7 @@ private fun ResolveInputContent(
         }
 
         if (state is ResolveUiState.Error) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth())  {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -699,12 +695,7 @@ private fun HomeShortcutsSection(
 
         if (bookmarks.isEmpty()) {
             // 空态：引导到收藏页添加，避免这里只剩一片空白
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth())  {
                 Row(
                     modifier = Modifier.padding(14.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -753,7 +744,7 @@ private fun HomeShortcutsSection(
     }
 
     removing?.let { bookmark ->
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.rs_remove_from_home)) },
             text = {
@@ -911,13 +902,7 @@ private fun ClipboardSuggestCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
-    ) {
+    GlasmioCard(modifier = (modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (platformLogo != null) {

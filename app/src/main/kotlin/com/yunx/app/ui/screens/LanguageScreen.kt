@@ -57,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.ui.theme.AppLanguage
 import com.yunx.app.ui.theme.ListGroupGap
@@ -102,12 +103,7 @@ fun LanguageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth())  {
                 Text(
                     text = stringResource(R.string.language_page_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -151,8 +147,7 @@ private fun LanguageRow(
     onSelect: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = (Modifier
             .fillMaxWidth()
             .clip(shape)
             .selectable(
@@ -161,12 +156,7 @@ private fun LanguageRow(
                 interactionSource = interactionSource,
                 indication = ripple(bounded = true),
                 onClick = onSelect
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            )).clip(shape))  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

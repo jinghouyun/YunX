@@ -79,7 +79,6 @@ import androidx.compose.material.icons.outlined.SwitchAccount
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -120,6 +119,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.annotation.StringRes
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.backup.AuthBackupManager
 import com.yunx.app.data.backup.AuthCrypto
@@ -668,7 +669,7 @@ fun SettingsScreen(
     // Gopeed 下载目录手输弹窗：SAF 反解不到真实路径（第三方 provider / 选择器不可用）时的兜底。
     // 校验（建目录 + 试写探针）统一交给 GopeedEngine.prepareDownloadDir，失败原文直接提示、不关弹窗。
     if (showEngineDirDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showEngineDirDialog = false },
             title = { Text(stringResource(R.string.dialog_engine_dir_title)) },
             text = {
@@ -716,7 +717,7 @@ fun SettingsScreen(
 
     // 导出日志方式选择弹窗
     if (showLogDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showLogDialog = false },
             title = { Text(stringResource(R.string.dialog_log_title)) },
             text = {
@@ -808,7 +809,7 @@ fun SettingsScreen(
 
     // 隐藏开发调试菜单（长按「关于云析」打开）
     if (showDevMenu) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showDevMenu = false },
             title = { Text(stringResource(R.string.dialog_dev_title)) },
             text = {
@@ -968,7 +969,7 @@ fun SettingsScreen(
 
     // 关闭「下载调试」的二次确认：关闭会清空已记录的全部调试日志，且不可恢复
     if (showDisableDownloadDebugConfirm) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showDisableDownloadDebugConfirm = false },
             title = { Text(stringResource(R.string.dialog_disable_debug_title)) },
             text = { Text(stringResource(R.string.dialog_disable_debug_message)) },
@@ -996,7 +997,7 @@ fun SettingsScreen(
 
     // 线程数选择弹窗（按平台）
     if (showThreadsDialog) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showThreadsDialog = false },
             title = { Text(stringResource(R.string.dialog_threads_title)) },
             text = {
@@ -1064,7 +1065,7 @@ fun SettingsScreen(
     // 单个平台线程数选择（二级弹窗）
     if (showPlatformThreadDialog) {
         val current = settingsRepo.downloadThreadsFor(selectedThreadPlatform.platform)
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showPlatformThreadDialog = false },
             title = { Text(stringResource(R.string.dialog_platform_threads_title, stringResource(selectedThreadPlatform.label))) },
             text = {
@@ -1186,7 +1187,7 @@ private fun ExportAuthDialog(
 ) {
     var password by remember { mutableStateOf("") }
     var onlyLoggedIn by remember { mutableStateOf(true) }
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_export_auth_title)) },
         text = {
@@ -1253,7 +1254,7 @@ private fun ImportAuthDialog(
     onConfirm: (password: String) -> Unit
 ) {
     var password by remember { mutableStateOf("") }
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.dialog_import_auth_title)) },
         text = {
@@ -1289,7 +1290,7 @@ private fun ImportAuthDialog(
 /** 操作处理中弹窗：转圈加载 + 提示文案，禁止关闭（防止中途取消导致导入/导出状态不一致） */
 @Composable
 private fun OperationLoadingDialog(message: String) {
-    AlertDialog(
+    YunXGlassAlertDialog(
         onDismissRequest = {},
         title = { Text(message) },
         text = {
@@ -1333,8 +1334,7 @@ internal fun SettingsItem(
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    Card(
-        modifier = modifier
+    GlasmioCard(modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .then(
@@ -1350,12 +1350,7 @@ internal fun SettingsItem(
                     onClick = onClick,
                     onLongClick = onLongClick
                 )
-            ),
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+            )) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

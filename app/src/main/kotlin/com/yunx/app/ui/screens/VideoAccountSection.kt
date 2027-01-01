@@ -19,6 +19,8 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import androidx.compose.ui.draw.clip
 import com.yunx.app.R
 import com.yunx.app.util.AppStrings
 
@@ -143,18 +145,9 @@ private fun VideoPlatformCard(
     }
 
     if (onClick != null) {
-        Card(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            shape = cardShape,
-            colors = cardColors
-        ) { content() }
+        GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(cardShape), onClick = onClick)  { content() }
     } else {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = cardShape,
-            colors = cardColors
-        ) { content() }
+        GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(cardShape))  { content() }
     }
 }
 

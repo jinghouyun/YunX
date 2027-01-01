@@ -19,6 +19,7 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.util.AppStrings
 
@@ -684,13 +685,7 @@ private fun VideoMediaRow(
         if (media.size > 0) add(formatSize(media.size))
     }.joinToString("  ·  ")
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = listGroupShape(index, count),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = Modifier.fillMaxWidth()) {
         ListItem(
             headlineContent = {
                 Text(

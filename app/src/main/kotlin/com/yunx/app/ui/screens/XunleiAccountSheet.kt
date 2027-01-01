@@ -19,6 +19,9 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 
 import androidx.compose.foundation.background
@@ -53,9 +56,8 @@ fun XunleiAccountSheet(
     val loginTime = remember(account.updatedAt) {
         SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(account.updatedAt))
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface) {
+    GlasmioBottomSheet(onDismissRequest = onDismiss, skipPartiallyExpanded = true, fitContent = true,) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,11 +88,7 @@ fun XunleiAccountSheet(
             Spacer(modifier = Modifier.height(24.dp))
             Text(stringResource(R.string.sh_login_info), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     InfoRow(label = stringResource(R.string.sh_login_time), value = loginTime)
                     Spacer(modifier = Modifier.height(12.dp))

@@ -36,7 +36,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -61,6 +60,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.network.HttpClients
 import com.yunx.app.data.prefs.SettingsRepository
@@ -123,12 +124,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.network_update_page_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -195,7 +191,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // GitHub 下载镜像前缀设置弹窗（留空 = 使用内置默认镜像）
     if (showMirrorDialog) {
         var mirrorInput by remember { mutableStateOf(githubMirror ?: "") }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showMirrorDialog = false },
             title = { Text(stringResource(R.string.dialog_mirror_title)) },
             text = {
@@ -253,7 +249,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         var tempEnabled by remember { mutableStateOf(proxyEnabled) }
         var tempHost by remember { mutableStateOf(proxyHost) }
         var tempPort by remember { mutableStateOf(proxyPort) }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showProxyDialog = false },
             title = { Text(stringResource(R.string.dialog_proxy_title)) },
             text = {

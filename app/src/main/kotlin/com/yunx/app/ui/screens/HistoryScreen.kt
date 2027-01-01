@@ -76,7 +76,6 @@ import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.SmartDisplay
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -129,6 +128,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.data.db.BookmarkEntity
 import com.yunx.app.data.db.HistoryEntity
@@ -446,7 +447,7 @@ internal fun HistoryContent(
     }
 
     pendingDeleteIds?.let { ids ->
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { if (!deletingSelection) pendingDeleteIds = null },
             icon = { Icon(Icons.Outlined.DeleteOutline, contentDescription = null) },
             title = { Text(stringResource(R.string.rs_history_delete_selected_title)) },
@@ -471,7 +472,7 @@ internal fun HistoryContent(
         )
     }
     if (showClearConfirm) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showClearConfirm = false },
             icon = { Icon(Icons.Outlined.DeleteSweep, contentDescription = null) },
             title = { Text(stringResource(R.string.rs_history_clear_confirm_title)) },
@@ -791,8 +792,7 @@ private fun HistoryRow(
     }
     val meta = historyMeta(item)
     val longClickLabel = stringResource(R.string.rs_history_select)
-    Card(
-        modifier = Modifier
+    GlasmioCard(modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(MaterialTheme.shapes.large)
@@ -803,16 +803,7 @@ private fun HistoryRow(
                 onLongClickLabel = longClickLabel,
                 onClick = onClick,
                 onLongClick = onLongClick
-            ),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected && multiSelectMode) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            }
-        )
-    ) {
+            )) {
         Row(
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.Top

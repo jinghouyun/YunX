@@ -19,6 +19,10 @@
 package com.yunx.app.ui.screens
 
 import androidx.compose.ui.res.stringResource
+import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
+import androidx.compose.ui.draw.clip
+import io.github.neoruaa.glasmio.ui.GlasmioCard
+import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 
 import androidx.compose.foundation.Image
@@ -37,7 +41,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -47,13 +50,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,12 +100,11 @@ internal fun VideoAccountSheet(
 
     // ModalBottomSheet 为独立窗口，需自带 Snackbar 宿主
     val snackbarHostState = rememberGlobalSnackbarHostState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    GlasmioBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface
+        skipPartiallyExpanded = true,
+        fitContent = true,
     ) {
         Column(
             modifier = Modifier
@@ -155,13 +155,7 @@ internal fun VideoAccountSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                )
-            ) {
+            GlasmioCard(modifier = Modifier.fillMaxWidth()) {
                 Column {
                     accounts.forEachIndexed { index, account ->
                         if (index > 0) HorizontalDivider()
@@ -227,7 +221,7 @@ internal fun VideoAccountSheet(
     }
 
     if (showRemoveAll) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRemoveAll = false },
             title = { Text(stringResource(R.string.sh_logout_all_accounts)) },
             text = {
@@ -326,7 +320,7 @@ private fun VideoAccountRow(
 
     if (showRename) {
         var input by remember(account.id) { mutableStateOf(account.remark) }
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRename = false },
             title = { Text(stringResource(R.string.sh_rename_remark)) },
             text = {
@@ -360,7 +354,7 @@ private fun VideoAccountRow(
     }
 
     if (showRemove) {
-        AlertDialog(
+        YunXGlassAlertDialog(
             onDismissRequest = { showRemove = false },
             title = { Text(stringResource(R.string.sh_logout_account)) },
             text = {

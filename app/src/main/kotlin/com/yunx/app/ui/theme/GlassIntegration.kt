@@ -18,9 +18,15 @@
 
 package com.yunx.app.ui.theme
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import io.github.neoruaa.glasmio.core.GlassAppearance
 import io.github.neoruaa.glasmio.core.GlasmioTheme
 import io.github.neoruaa.glasmio.glass.GlasmioBackdropHost
@@ -42,7 +48,8 @@ fun currentGlassAppearance(): GlassAppearance = GlassAppearance(
 /**
  * 全应用根部的玻璃宿主：
  * - [GlasmioBackdropHost] 把「被采样的背景」与「玻璃控件覆盖层」分成两层；
- * - 这里用主题的 groupedBackground 作为纯色采样源 —— 玻璃控件在它上方做模糊、折射与高光；
+ * - 采样层是一张随主题色派生的柔和渐变「壁纸」——玻璃控件在它上方做模糊、折射与高光，
+ *   即使页面本身是平铺纯色，玻璃也能显示出层次（iOS 27 那种通透感的来源就是背景有变化）；
  * - 所有 Glasmio 控件（顶栏玻璃、底部导航、弹窗、设置页玻璃卡片）都必须在宿主内部才拿得到 backdrop。
  *
  * 注意：必须包在 GlasmioTheme 内部（ComposeEmptyActivityTheme 已安装）。
@@ -53,9 +60,39 @@ fun YunXGlassHost(
     content: @Composable () -> Unit,
 ) {
     val glassColors = GlasmioTheme.colors
+    // 以 groupedBackground 为基色，向两侧拉出轻微明暗与色相变化：
+    // 深色模式往深蓝方向走、浅色模式往天蓝/白方向走，保证模糊折射可见又不过分抢眼。
+    val base = glassColors.groupedBackground
+    val wallpaperColors: List<Color> = if (glassColors.isDark) {
+        listOf(
+            base,
+            lerp(base, Color(0xFF3D6B99), 0.22f),
+            lerp(base, Color(0xFF12213A), 0.28f),
+            lerp(base, Color(0xFF4A7FB5), 0.16f),
+        )
+    } else {
+        listOf(
+            base,
+            lerp(base, Color(0xFF7FB3E8), 0.16f),
+            lerp(base, Color(0xFFF4F9FD), 0.45f),
+            lerp(base, Color(0xFF9CC6F0), 0.13f),
+        )
+    }
     GlasmioBackdropHost(
-        sampledColor = glassColors.groupedBackground,
         modifier = modifier.fillMaxSize(),
+        sampledContent = {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            colors = wallpaperColors,
+                            start = Offset.Zero,
+                            end = Offset.Infinite,
+                        )
+                    )
+            )
+        },
     ) {
         content()
     }

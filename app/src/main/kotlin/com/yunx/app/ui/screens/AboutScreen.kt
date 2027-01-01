@@ -79,6 +79,7 @@ import androidx.activity.compose.BackHandler
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.DrawableRes
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
 import com.yunx.app.data.network.SharePlatform
 import com.yunx.app.data.network.video.VideoPlatform
@@ -448,14 +449,7 @@ private fun DisclaimerCard() {
 /** 重新预览欢迎界面入口 */
 @Composable
 private fun PreviewOnboardingCard(onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large), onClick = onClick)  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -501,13 +495,7 @@ private fun PreviewOnboardingCard(onClick: () -> Unit) {
 /** 卡片容器统一风格 */
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large))  {
         Column(modifier = Modifier.padding(16.dp)) { content() }
     }
 }
@@ -534,17 +522,10 @@ private fun CardIcon(icon: ImageVector) {
 /** 开源仓库入口卡片 */
 @Composable
 private fun GitHubCard(context: android.content.Context) {
-    Card(
-        onClick = {
+    GlasmioCard(modifier = (Modifier.fillMaxWidth()).clip(MaterialTheme.shapes.large), onClick = {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(AppLinks.GITHUB_REPO))
             context.startActivity(intent)
-        },
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
+        })  {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
