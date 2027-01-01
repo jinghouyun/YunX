@@ -123,12 +123,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.yunx.app.R
 import com.yunx.app.data.prefs.SettingsRepository
+import com.yunx.app.ui.components.GlassSettingsSection
 import com.yunx.app.ui.theme.ThemeController
 import com.yunx.app.ui.theme.effectsDefault
 import com.yunx.app.ui.theme.effectsFast
 import com.yunx.app.ui.theme.readableSeedForeground
 import com.yunx.app.ui.theme.spatialDefault
 import com.yunx.app.ui.theme.spatialFast
+import io.github.neoruaa.glasmio.ui.GlasmioCard
 
 /** 预置主题色（Material 风格种子色）：名称走字符串资源，随应用内语言切换 */
 private val presetColors = listOf(
@@ -230,11 +232,8 @@ fun ThemeScreen(
         ) {
             // ---------- 外观模式 ----------
             ThemeSectionLabel(stringResource(R.string.section_appearance_mode))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+            GlasmioCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -266,13 +265,15 @@ fun ThemeScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            // ---------- 液态玻璃（Glasmio）：总开关 / 强度 / 降低透明度 / 自适应明暗 ----------
+            GlassSettingsSection(modifier = Modifier.fillMaxWidth())
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             // ---------- 文件名显示 ----------
             ThemeSectionLabel(stringResource(R.string.section_file_name))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+            GlasmioCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
@@ -306,11 +307,8 @@ fun ThemeScreen(
 
             // ---------- 图片展示：图集连续滚动 ----------
             ThemeSectionLabel(stringResource(R.string.section_image_display))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+            GlasmioCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
@@ -344,11 +342,8 @@ fun ThemeScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // ---------- 主题色（可折叠卡片） ----------
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+            GlasmioCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
                     // Header：点击展开/收起
@@ -494,11 +489,8 @@ fun ThemeScreen(
 
             // ---------- 桌面图标（可折叠卡片） ----------
             ThemeSectionLabel(stringResource(R.string.section_desktop_icon))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+            GlasmioCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
                     // Header：点击展开/收起
