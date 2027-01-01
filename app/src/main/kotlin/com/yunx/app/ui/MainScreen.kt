@@ -34,14 +34,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Campaign
@@ -69,6 +72,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import io.github.neoruaa.glasmio.glass.GlassSurface
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonRole
+import io.github.neoruaa.glasmio.ui.GlasmioAlertButtonSpec
+import io.github.neoruaa.glasmio.ui.GlasmioAlertDialog
+import io.github.neoruaa.glasmio.icons.SfSymbol
+import io.github.neoruaa.glasmio.ui.GlasmioNavigationBar
+import io.github.neoruaa.glasmio.ui.GlasmioNavigationBarStyle
+import io.github.neoruaa.glasmio.ui.GlasmioNavigationIcon
+import io.github.neoruaa.glasmio.ui.GlasmioTabItem
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -1179,6 +1192,13 @@ fun MainScreen(
                 Box(modifier = Modifier.fillMaxSize()) {
                 // 顶部可折叠标题（竖屏 / 横屏共用）：Expressive 的「中号柔性顶栏」
                 val topBarContent: @Composable () -> Unit = {
+                    // 液态玻璃顶栏（Glasmio GlassSurface）：玻璃面板铺在 TopAppBar 底下，
+                    // TopAppBar 容器色改透明；折叠标题与滚动行为保持原样。
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        GlassSurface(
+                            modifier = Modifier.matchParentSize(),
+                            shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
+                        ) {}
                     // ★ 标题不要写死 style/fontWeight：柔性顶栏内部用 ProvideContentColorTextStyle 注入样式，
                     //   展开时取 headlineMedium、收起时取 titleLarge，并在这两档之间做字号形变；
                     //   这两个 token 都解析到 MaterialTheme.typography（即本项目 Type.kt 的 22sp / 18sp SemiBold），
@@ -1276,10 +1296,11 @@ fun MainScreen(
                         scrollBehavior = scrollBehavior,
                         // 柔性顶栏没有专用的 largeTopAppBarColors，用通用 topAppBarColors（同为 TopAppBarColors 类型）
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            scrolledContainerColor = MaterialTheme.colorScheme.surface
+                            containerColor = Color.Transparent,
+                            scrolledContainerColor = Color.Transparent
                         )
                     )
+                    }
                 }
                 // ★ Material 3 Expressive 动效规格：MaterialTheme.motionScheme 是 @Composable 属性，只能在 composable 作用域读取；
                 //   而 AnimatedContent 的 transitionSpec 是普通 lambda（非 @Composable），所以必须在这里先取好、再捕获进 lambda。
@@ -1731,86 +1752,27 @@ fun MainScreen(
     }
 
     // GitHub Token 配置弹窗（网盘页入口）：Keystore 加密存储，输入用密码可见性切换
+    // 已改为 Glasmio 液态玻璃弹窗（content 插槽放原有表单，按钮走 GlasmioAlertButtonSpec）
     // 注意：这两个弹窗与更新检查无关，必须在 latestRelease 为 null 时也能弹出
-    if (showGitHubTokenDialog) {
-        var tokenInput by rememberSaveable { mutableStateOf(GitHubTokenStore.getToken(context) ?: "") }
-        var passwordVisible by remember { mutableStateOf(false) }
-        // 校验失败提示（显示在输入框下方），修改输入即清除
-        var tokenError by remember { mutableStateOf<String?>(null) }
-        AlertDialog(
-            onDismissRequest = { showGitHubTokenDialog = false },
-            title = { Text("GitHub Token") },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.vm_github_token_usage),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = stringResource(R.string.vm_github_token_howto_title),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        text = stringResource(R.string.vm_github_token_howto_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    // 那四步是让人在电脑上手翻路径，手机上翻不动 —— 直接给一个跳到预填好权限的表单的入口
-                    TextButton(
-                        onClick = {
-                            // 与设置页「GitHub 仓库」同一口径：没有可用浏览器就复制链接，不静默失败
-                            if (!AppLinks.openGitHubTokenPage(context)) {
-                                copyToClipboard(context, AppLinks.GITHUB_TOKEN_PAGE)
-                                SnackbarController.show(AppStrings.get(R.string.vm_github_no_browser_link_copied))
-                            }
-                        },
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.vm_github_get_token),
-                            style = MaterialTheme.typography.bodySmall,
-                            textDecoration = TextDecoration.Underline
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.vm_github_token_security_tip),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = tokenInput,
-                        onValueChange = {
-                            tokenInput = it
-                            tokenError = null
-                        },
-                        singleLine = true,
-                        isError = tokenError != null,
-                        label = { Text("Personal Access Token") },
-                        supportingText = { tokenError?.let { Text(it) } },
-                        visualTransformation = if (passwordVisible) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    if (passwordVisible) Icons.Outlined.Visibility
-                                    else Icons.Outlined.VisibilityOff,
-                                    contentDescription = if (passwordVisible) {
-                                        stringResource(R.string.vm_password_hide)
-                                    } else {
-                                        stringResource(R.string.vm_password_show)
-                                    }
-                                )
-                            }
-                        }
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
+    var tokenInput by rememberSaveable(showGitHubTokenDialog) {
+        mutableStateOf(GitHubTokenStore.getToken(context) ?: "")
+    }
+    var passwordVisible by remember(showGitHubTokenDialog) { mutableStateOf(false) }
+    // 校验失败提示（显示在输入框下方），修改输入即清除
+    var tokenError by remember(showGitHubTokenDialog) { mutableStateOf<String?>(null) }
+    GlasmioAlertDialog(
+        visible = showGitHubTokenDialog,
+        onDismissRequest = { showGitHubTokenDialog = false },
+        title = "GitHub Token",
+        buttons = listOf(
+            GlasmioAlertButtonSpec(
+                label = stringResource(R.string.vm_cancel),
+                onClick = { showGitHubTokenDialog = false },
+                role = GlasmioAlertButtonRole.Cancel,
+            ),
+            GlasmioAlertButtonSpec(
+                label = stringResource(R.string.vm_save),
+                onClick = saveToken@{
                     val input = tokenInput.trim()
                     if (input.isBlank()) {
                         // 清空即清除 Token（无需联网校验）
@@ -1842,33 +1804,103 @@ fun MainScreen(
                             }
                         }
                     }
-                }) { Text(stringResource(R.string.vm_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showGitHubTokenDialog = false }) { Text(stringResource(R.string.vm_cancel)) }
+                },
+            ),
+        ),
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.vm_github_token_usage),
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.vm_github_token_howto_title),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = stringResource(R.string.vm_github_token_howto_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            // 那四步是让人在电脑上手翻路径，手机上翻不动 —— 直接给一个跳到预填好权限的表单的入口
+            TextButton(
+                onClick = {
+                    // 与设置页「GitHub 仓库」同一口径：没有可用浏览器就复制链接，不静默失败
+                    if (!AppLinks.openGitHubTokenPage(context)) {
+                        copyToClipboard(context, AppLinks.GITHUB_TOKEN_PAGE)
+                        SnackbarController.show(AppStrings.get(R.string.vm_github_no_browser_link_copied))
+                    }
+                },
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.vm_github_get_token),
+                    style = MaterialTheme.typography.bodySmall,
+                    textDecoration = TextDecoration.Underline
+                )
             }
-        )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.vm_github_token_security_tip),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(12.dp))
+            OutlinedTextField(
+                value = tokenInput,
+                onValueChange = {
+                    tokenInput = it
+                    tokenError = null
+                },
+                singleLine = true,
+                isError = tokenError != null,
+                label = { Text("Personal Access Token") },
+                supportingText = { tokenError?.let { Text(it) } },
+                visualTransformation = if (passwordVisible) VisualTransformation.None
+                else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            if (passwordVisible) Icons.Outlined.Visibility
+                            else Icons.Outlined.VisibilityOff,
+                            contentDescription = if (passwordVisible) {
+                                stringResource(R.string.vm_password_hide)
+                            } else {
+                                stringResource(R.string.vm_password_show)
+                            }
+                        )
+                    }
+                }
+            )
+        }
     }
 
-    // 清除 GitHub Token 二次确认（网盘页更多菜单）
-    if (showGitHubClearConfirm) {
-        AlertDialog(
-            onDismissRequest = { showGitHubClearConfirm = false },
-            title = { Text(stringResource(R.string.vm_github_clear_token_title)) },
-            text = { Text(stringResource(R.string.vm_github_clear_token_message)) },
-            confirmButton = {
-                TextButton(onClick = {
+    // 清除 GitHub Token 二次确认（网盘页更多菜单）—— Glasmio 液态玻璃弹窗
+    GlasmioAlertDialog(
+        visible = showGitHubClearConfirm,
+        onDismissRequest = { showGitHubClearConfirm = false },
+        title = stringResource(R.string.vm_github_clear_token_title),
+        message = stringResource(R.string.vm_github_clear_token_message),
+        buttons = listOf(
+            GlasmioAlertButtonSpec(
+                label = stringResource(R.string.vm_cancel),
+                onClick = { showGitHubClearConfirm = false },
+                role = GlasmioAlertButtonRole.Cancel,
+            ),
+            GlasmioAlertButtonSpec(
+                label = stringResource(R.string.vm_clear),
+                onClick = {
                     GitHubTokenStore.setToken(context, null)
                     githubHasTokenState = false
                     showGitHubClearConfirm = false
                     SnackbarController.show(AppStrings.get(R.string.vm_github_token_cleared))
-                }) { Text(stringResource(R.string.vm_clear), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showGitHubClearConfirm = false }) { Text(stringResource(R.string.vm_cancel)) }
-            }
-        )
-    }
+                },
+                role = GlasmioAlertButtonRole.Destructive,
+            ),
+        ),
+    )
 }
 
 
@@ -1906,43 +1938,52 @@ private fun OverlayPage(modifier: Modifier = Modifier, content: @Composable () -
 
 /**
  * 底部导航条（竖屏）：4 个主 Tab（解析 / 账号 / 下载 / 设置）。
- * 用 Expressive 的 ShortNavigationBar（选中项带形状指示器 + 弹簧动效，item 由组件内部按 EqualWeight 均分，
- * 不需要自己加 weight）。
- * ★ 高度：Expressive 规范高度是 64dp（NavigationBarTokens.ContainerHeight），比经典 NavigationBar 的
- *   TallContainerHeight（80dp）矮 16dp，产品上要求保持原高度。注意不能直接给 ShortNavigationBar 传
- *   Modifier.heightIn —— 它内部布局按 TopStart 对齐，撑高外层只会让 64dp 的内容贴顶。
- *   故外面套一层同色 Box 并居中：视觉上等价于原来的 80dp 导航栏，item 布局仍是 Expressive。
- *   三键导航机型上系统栏内边距会再叠加（经典版同样如此），因此会比 80dp 更高一点，属正常。
+ * 已接入 Glasmio 液态玻璃导航栏：iOS 27 风格的悬浮玻璃胶囊 + 选中项透镜指示器；
+ * 图标仍用项目自己的 Material 图标（通过 iconOverrides 注入），不依赖 SF Symbols 字体。
  */
 @Composable
 private fun MainBottomBar(
     currentTab: MainTab,
     onTabSelected: (MainTab) -> Unit
 ) {
-    val barColor = ShortNavigationBarDefaults.containerColor
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 80.dp)
-            .background(barColor),
-        contentAlignment = Alignment.Center
-    ) {
-        ShortNavigationBar(containerColor = barColor) {
-            MainTab.values().forEach { tab ->
-                ShortNavigationBarItem(
-                    selected = currentTab == tab,
-                    onClick = { onTabSelected(tab) },
-                    icon = {
-                        Icon(
-                            imageVector = if (currentTab == tab) tab.selectedIcon else tab.unselectedIcon,
-                            contentDescription = stringResource(tab.titleRes)
-                        )
-                    },
-                    label = { Text(stringResource(tab.titleRes)) }
-                )
-            }
+    val items = MainTab.values().map { tab ->
+        GlasmioTabItem(
+            key = tab,
+            label = stringResource(tab.titleRes),
+            symbol = when (tab) {
+                MainTab.Resolve -> SfSymbol.Search
+                MainTab.Drive -> SfSymbol.Cloud
+                MainTab.Download -> SfSymbol.Download
+                MainTab.Settings -> SfSymbol.Gearshape
+            },
+        )
+    }
+    val iconOverrides: Map<MainTab, GlasmioNavigationIcon> = MainTab.values().associateWith { tab ->
+        { iconModifier, iconSize, tint ->
+            Icon(
+                imageVector = if (currentTab == tab) tab.selectedIcon else tab.unselectedIcon,
+                contentDescription = null,
+                modifier = iconModifier.size(iconSize),
+                tint = tint,
+            )
         }
     }
+    // 始终展开（不做滚动收起），保持原有 4 个 Tab 一直可见的交互。
+    val compactProgress = remember { mutableStateOf(0f) }
+    GlasmioNavigationBar(
+        items = items,
+        selectedKey = currentTab,
+        onSelected = onTabSelected,
+        onExpand = {},
+        compactProgress = compactProgress,
+        compactSize = 64.dp,
+        style = GlasmioNavigationBarStyle.Portrait,
+        iconOverrides = iconOverrides,
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+    )
 }
 
 
@@ -1954,20 +1995,27 @@ private fun MainNavigationRail(
     currentTab: MainTab,
     onTabSelected: (MainTab) -> Unit
 ) {
-    NavigationRail {
-        MainTab.values().forEach { tab ->
-            NavigationRailItem(
-                selected = currentTab == tab,
-                onClick = { onTabSelected(tab) },
-                icon = {
-                    Icon(
-                        imageVector = if (currentTab == tab) tab.selectedIcon else tab.unselectedIcon,
-                        contentDescription = stringResource(tab.titleRes)
-                    )
-                },
-                label = { Text(stringResource(tab.titleRes)) },
-                alwaysShowLabel = currentTab == tab
-            )
+    // 侧边栏同样铺一层 Glasmio 玻璃面板，NavigationRail 自身容器色改透明。
+    Box(modifier = Modifier.fillMaxHeight()) {
+        GlassSurface(
+            modifier = Modifier.matchParentSize(),
+            shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+        ) {}
+        NavigationRail(containerColor = Color.Transparent) {
+            MainTab.values().forEach { tab ->
+                NavigationRailItem(
+                    selected = currentTab == tab,
+                    onClick = { onTabSelected(tab) },
+                    icon = {
+                        Icon(
+                            imageVector = if (currentTab == tab) tab.selectedIcon else tab.unselectedIcon,
+                            contentDescription = stringResource(tab.titleRes)
+                        )
+                    },
+                    label = { Text(stringResource(tab.titleRes)) },
+                    alwaysShowLabel = currentTab == tab
+                )
+            }
         }
     }
 }
