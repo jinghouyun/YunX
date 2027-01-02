@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import androidx.compose.ui.unit.Dp
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.content.ClipboardManager
@@ -143,6 +144,8 @@ import com.yunx.app.ui.components.destructiveAlertButton
 @Composable
 fun ResolveScreen(
     scrollBehavior: TopAppBarScrollBehavior,
+    /** 底部导航条高度：主界面让内容延伸到导航条后面做实时模糊，列表底部需补的留白 */
+    bottomContentPadding: Dp = 0.dp,
     viewModel: ResolveViewModel,
     /** 夸克云盘浏览 ViewModel（分享文件转存目录选择用） */
     quarkCloudViewModel: QuarkCloudViewModel,
@@ -406,6 +409,7 @@ fun ResolveScreen(
                 else -> ResolveInputContent(
                     viewModel = viewModel,
                     scrollBehavior = scrollBehavior,
+                    bottomContentPadding = bottomContentPadding,
                     state = s,
                     link = link,
                     onLinkChange = { link = it },
@@ -536,6 +540,7 @@ fun ResolveScreen(
 private fun ResolveInputContent(
     viewModel: ResolveViewModel,
     scrollBehavior: TopAppBarScrollBehavior,
+    bottomContentPadding: Dp = 0.dp,
     state: ResolveUiState,
     link: String,
     onLinkChange: (String) -> Unit,
@@ -559,7 +564,7 @@ private fun ResolveInputContent(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(

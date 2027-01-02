@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import androidx.compose.ui.unit.Dp
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioButton
@@ -174,6 +175,8 @@ private fun sheetAction(enabled: Boolean, open: () -> Unit): (() -> Unit)? =
 @Composable
 fun DriveScreen(
     scrollBehavior: TopAppBarScrollBehavior,
+    /** 底部导航条高度：主界面让内容延伸到导航条后面做实时模糊，列表底部需补的留白 */
+    bottomContentPadding: Dp = 0.dp,
     quarkAccount: QuarkAccountEntity?,
     ucAccount: UCAccountEntity?,
     xunleiAccount: XunleiAccountEntity?,
@@ -654,7 +657,7 @@ fun DriveScreen(
                 modifier = modifier
                     .fillMaxSize()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {

@@ -18,6 +18,10 @@
 
 package com.yunx.app.ui
 
+import io.github.neoruaa.glasmio.glass.glassBackdropSource
+import io.github.neoruaa.glasmio.glass.render.Backdrop
+import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
+import androidx.compose.ui.unit.Dp
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.theme.useNavigationRail
@@ -1133,6 +1137,10 @@ fun MainScreen(
         flingAnimationSpec = null
     )
 
+    // 底部导航栏的「实时采样」背板：主 Tab 的内容层用 glassBackdropSource 录进这一层，
+    // 悬浮的 GlasmioNavigationBar 胶囊直接对身后滚过的真实内容做模糊/折射（而不是采样壁纸渐变）。
+    val navLiveBackdrop = rememberLayerBackdrop()
+
     // 全局 Snackbar 宿主（Material3，替换原 Toast 提示）
     val snackbarHostState = rememberGlobalSnackbarHostState()
 
@@ -1318,7 +1326,7 @@ fun MainScreen(
                 val tabSlideSpec = spatialDefault<IntOffset>()
                 val tabFadeSpec = effectsDefault<Float>()
                 // Tab 内容区（竖屏 / 横屏共用）：每个页面独立保存状态，切换 Tab 再切回来不丢失；带 Material3 过渡动画（按 Tab 顺序决定方向）
-                val tabContent: @Composable () -> Unit = {
+                val tabContent: @Composable (Dp) -> Unit = { bottomPad ->
                     AnimatedContent(
                         targetState = currentTab,
                         transitionSpec = {
@@ -1339,6 +1347,7 @@ fun MainScreen(
                             when (tab) {
                                 MainTab.Resolve -> ResolveScreen(
                                     scrollBehavior,
+                                    bottomContentPadding = bottomPad,
                                     resolveViewModel,
                                     quarkCloudViewModel,
                                     xunleiCloudViewModel,
@@ -1364,6 +1373,7 @@ fun MainScreen(
                                 )
                                 MainTab.Drive -> DriveScreen(
                                     scrollBehavior = scrollBehavior,
+                                    bottomContentPadding = bottomPad,
                                     quarkAccount = quarkAccount,
                                     ucAccount = ucAccount,
                                     xunleiAccount = xunleiAccount,
@@ -1495,6 +1505,7 @@ fun MainScreen(
                                 )
                                 MainTab.Download -> DownloadScreen(
                                     scrollBehavior,
+                                    bottomContentPadding = bottomPad,
                                     downloadViewModel,
                                     // 下载调试开关（开发调试菜单）：开启后下载页长按任务可进「调试信息」页
                                     downloadDebug = ThemeController.downloadDebug,
@@ -1504,6 +1515,7 @@ fun MainScreen(
                                 )
                                 MainTab.Settings -> SettingsScreen(
                                     scrollBehavior = scrollBehavior,
+                                    bottomContentPadding = bottomPad,
                                     themeRowModifier = themeRowModifier,
                                     aboutRowModifier = aboutRowModifier,
                                     supportRowModifier = supportRowModifier,
@@ -1557,7 +1569,7 @@ fun MainScreen(
                                             .weight(1f)
                                             .fillMaxWidth()
                                     ) {
-                                        tabContent()
+                                        tabContent(0.dp)
                                     }
                                 }
                             }
@@ -1577,16 +1589,22 @@ fun MainScreen(
                         bottomBar = {
                             MainBottomBar(
                                 currentTab = currentTab,
-                                onTabSelected = { currentTab = it }
+                                onTabSelected = { currentTab = it },
+                                backdrop = navLiveBackdrop
                             )
                         }
                     ) { innerPadding ->
+                        // 内容只让出顶栏高度、一路铺到屏幕底部（延伸到悬浮导航条后面），
+                        // 并录进 navLiveBackdrop 给导航条做实时模糊；各主 Tab 用 bottomContentPadding
+                        // 在列表底部补留白，最后一项仍可滚出来、不会被胶囊挡住。
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(innerPadding)
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(top = innerPadding.calculateTopPadding())
+                                .glassBackdropSource(navLiveBackdrop)
                         ) {
-                            tabContent()
+                            tabContent(innerPadding.calculateBottomPadding())
                         }
                     }
                 }
@@ -1953,7 +1971,8 @@ private fun OverlayPage(modifier: Modifier = Modifier, content: @Composable () -
 @Composable
 private fun MainBottomBar(
     currentTab: MainTab,
-    onTabSelected: (MainTab) -> Unit
+    onTabSelected: (MainTab) -> Unit,
+    backdrop: Backdrop
 ) {
     val items = MainTab.values().map { tab ->
         GlasmioTabItem(
@@ -1986,6 +2005,7 @@ private fun MainBottomBar(
         onExpand = {},
         compactProgress = compactProgress,
         compactSize = 64.dp,
+        backdrop = backdrop,
         style = GlasmioNavigationBarStyle.Portrait,
         iconOverrides = iconOverrides,
         modifier = Modifier

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import androidx.compose.ui.unit.Dp
 import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.Manifest
@@ -171,6 +172,8 @@ private fun buildDownloadEntries(tasks: List<DownloadTaskEntity>): List<Download
 @Composable
 fun DownloadScreen(
     scrollBehavior: TopAppBarScrollBehavior,
+    /** 底部导航条高度：主界面让内容延伸到导航条后面做实时模糊，列表底部需补的留白 */
+    bottomContentPadding: Dp = 0.dp,
     viewModel: DownloadViewModel,
     /** 下载调试开关（设置 → 关于云析 → 长按 → 开发调试）：开启后长按任务菜单里出现「调试信息」 */
     downloadDebug: Boolean = false,
@@ -261,7 +264,7 @@ fun DownloadScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp + bottomContentPadding),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     // 单文件任务与「文件夹组」混排，统一按创建时间倒序。

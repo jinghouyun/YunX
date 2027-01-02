@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import androidx.compose.ui.unit.Dp
 import io.github.neoruaa.glasmio.ui.GlasmioSwitch
 import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.Manifest
@@ -218,6 +219,8 @@ private fun openUrl(context: Context, url: String) {
 @Composable
 fun SettingsScreen(
     scrollBehavior: TopAppBarScrollBehavior,
+    /** 底部导航条高度：主界面让内容延伸到导航条后面做实时模糊，列表底部需补的留白 */
+    bottomContentPadding: Dp = 0.dp,
     /**
      * 容器变换（Container Transform）源侧修饰符：由 MainScreen 在 SharedTransitionLayout 作用域内构造
      * （设置页自己拿不到那个作用域），分别挂到「主题与外观 / 关于云析 / 支持开发 / 下载引擎」这四行上。
@@ -380,7 +383,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomContentPadding)
     ) {
         SectionLabel(stringResource(R.string.section_download))
         // 引擎切换在独立页面里做（那里上下两段各一个按钮），这里只显示当前用的是哪个
