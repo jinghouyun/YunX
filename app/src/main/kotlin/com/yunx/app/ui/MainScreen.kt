@@ -18,7 +18,10 @@
 
 package com.yunx.app.ui
 
+import io.github.neoruaa.glasmio.glass.GlasmioBackdropProvider
 import io.github.neoruaa.glasmio.glass.glassBackdropSource
+import io.github.neoruaa.glasmio.glass.rememberSharedGlassBackdrop
+import io.github.neoruaa.glasmio.glass.trackBackdropPosition
 import io.github.neoruaa.glasmio.glass.render.Backdrop
 import io.github.neoruaa.glasmio.glass.render.backdrops.rememberLayerBackdrop
 import androidx.compose.ui.unit.Dp
@@ -47,6 +50,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
@@ -1137,6 +1143,9 @@ fun MainScreen(
     // 底部导航栏的「实时采样」背板：主 Tab 的内容层用 glassBackdropSource 录进这一层，
     // 悬浮的 GlasmioNavigationBar 胶囊直接对身后滚过的真实内容做模糊/折射（而不是采样壁纸渐变）。
     val navLiveBackdrop = rememberLayerBackdrop()
+    // 与 Glasmio sample 一致：底部导航栏用共享背板，把全屏内容录一次给多个玻璃消费方复用，
+    // 避免每个玻璃控件各自重复录整页/重复做模糊，滚动时帧率更稳。
+    val navSharedBackdrop = rememberSharedGlassBackdrop(navLiveBackdrop, navLiveBackdrop)
 
     // 全局 Snackbar 宿主（Material3，替换原 Toast 提示）
     val snackbarHostState = rememberGlobalSnackbarHostState()
@@ -1577,30 +1586,45 @@ fun MainScreen(
                         }
                     }
                 } else {
-                    // 竖屏：Scaffold + 底部导航栏
-                    Scaffold(
-                        modifier = Modifier.fillMaxSize(),
-                        snackbarHost = { SnackbarHost(snackbarHostState) },
-                        topBar = { topBarContent() },
-                        bottomBar = {
+                    // 竖屏：Scaffold（只含顶栏）+ 悬浮底部导航条（照 Glasmio sample 叠在内容之上）。
+                    // ★ 底部导航条不能放进 Scaffold 的 bottomBar 槽：那样内容区高度会在导航条上方截止，
+                    //   录进 navLiveBackdrop 的画面覆盖不到导航条所在区域，玻璃采样不到像素 → 胶囊发灰/发黑。
+                    //   现在内容 Box 占满整屏（含导航条背后）并整屏录进背板，导航条再用共享背板采样真实内容。
+                    val navBarBottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val navBarClearance = 64.dp + 16.dp + navBarBottomInset
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Scaffold(
+                            modifier = Modifier.fillMaxSize(),
+                            snackbarHost = {
+                                SnackbarHost(
+                                    hostState = snackbarHostState,
+                                    modifier = Modifier.padding(bottom = navBarClearance)
+                                )
+                            },
+                            topBar = { topBarContent() },
+                        ) { innerPadding ->
+                            // 内容只让出顶栏高度、一路铺到屏幕底部（延伸到悬浮导航条后面），
+                            // 并录进 navLiveBackdrop 给导航条做实时模糊；各主 Tab 用 bottomContentPadding
+                            // 在列表底部补留白，最后一项仍可滚出来、不会被胶囊挡住。
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .glassBackdropSource(navLiveBackdrop)
+                                    .trackBackdropPosition(navLiveBackdrop)
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .padding(top = innerPadding.calculateTopPadding())
+                            ) {
+                                tabContent(navBarClearance)
+                            }
+                        }
+                        // 与 sample 一致：用 GlasmioBackdropProvider 把共享背板下发给导航条内部所有玻璃控件。
+                        GlasmioBackdropProvider(navSharedBackdrop) {
                             MainBottomBar(
                                 currentTab = currentTab,
                                 onTabSelected = { currentTab = it },
-                                backdrop = navLiveBackdrop
+                                backdrop = navSharedBackdrop,
+                                modifier = Modifier.align(Alignment.BottomCenter)
                             )
-                        }
-                    ) { innerPadding ->
-                        // 内容只让出顶栏高度、一路铺到屏幕底部（延伸到悬浮导航条后面），
-                        // 并录进 navLiveBackdrop 给导航条做实时模糊；各主 Tab 用 bottomContentPadding
-                        // 在列表底部补留白，最后一项仍可滚出来、不会被胶囊挡住。
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .glassBackdropSource(navLiveBackdrop)
-                                .background(MaterialTheme.colorScheme.background)
-                                .padding(top = innerPadding.calculateTopPadding())
-                        ) {
-                            tabContent(innerPadding.calculateBottomPadding())
                         }
                     }
                 }
@@ -1968,7 +1992,8 @@ private fun OverlayPage(modifier: Modifier = Modifier, content: @Composable () -
 private fun MainBottomBar(
     currentTab: MainTab,
     onTabSelected: (MainTab) -> Unit,
-    backdrop: Backdrop
+    backdrop: Backdrop,
+    modifier: Modifier = Modifier
 ) {
     val items = MainTab.values().map { tab ->
         GlasmioTabItem(
@@ -2004,7 +2029,7 @@ private fun MainBottomBar(
         backdrop = backdrop,
         style = GlasmioNavigationBarStyle.Portrait,
         iconOverrides = iconOverrides,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 8.dp),
