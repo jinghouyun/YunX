@@ -29,6 +29,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -77,6 +79,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -102,6 +106,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -1123,19 +1128,11 @@ fun MainScreen(
         if (overlayRoute != null) shownRoute = overlayRoute
     }
 
-    // 折叠标题状态提升到本层：跨页面共享，页面切换时折叠/展开状态保持不变
-    // 用 exitUntilCollapsed（默认实现，含松手吸附）：滚动时标题先收起再滚内容；
-    // 向上滚动回顶部过程中标题保持收起，只有列表到达最顶部后继续下拉（overscroll）才重新展开
-    val topAppBarState = rememberTopAppBarState()
-    // ★ flingAnimationSpec = null 是「切页后首次快速滑动，列表恰好卡在标题收起完毕处」的修复：
-    //   material3 AppBar.kt 的 ExitUntilCollapsedScrollBehavior.onPostFling → settleAppBar 里，
-    //   惯性开始时若顶栏尚未完全收起，顶栏会先用 flingAnimationSpec 做衰减动画、把惯性速度消耗在自己收起上，
-    //   只把「剩余速度」还给列表；一次快速滑动的速度往往不够既收起标题又带动列表，于是列表停住不动。
-    //   传 null 后：顶栏仍随滚动增量收起/展开、松手时吸附到位，但不再吞掉列表的惯性速度。
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        topAppBarState,
-        flingAnimationSpec = null
-    )
+    // 顶栏已换成不折叠的液态玻璃 GlasmioTopBar，不再需要旧 Material 顶栏的滚动折叠。
+    // 这里保留一个不消费任何滚动的 scrollBehavior：主 Tab 列表仍挂 nestedScroll(...)，
+    // 若继续用 exitUntilCollapsedScrollBehavior，由于 M3 TopAppBar 已被替换、topAppBarState.height 恒为 0，
+    // 它的 nestedScrollConnection 会把列表的上下滑动全部当作"折叠顶栏"吞掉 → 设置/账号/解析页滑不动。
+    val scrollBehavior = remember { StaticTopBarScrollBehavior }
 
     // 底部导航栏的「实时采样」背板：主 Tab 的内容层用 glassBackdropSource 录进这一层，
     // 悬浮的 GlasmioNavigationBar 胶囊直接对身后滚过的真实内容做模糊/折射（而不是采样壁纸渐变）。
@@ -1229,7 +1226,6 @@ fun MainScreen(
                             style = GlasmioTopBarStyle.entries[
                                 ThemeController.glassTopBarStyle.coerceIn(0, GlasmioTopBarStyle.entries.lastIndex)
                             ],
-                            collapseProgressProvider = { topAppBarState.collapsedFraction },
                             actions = {
                                 // 公告入口：所有 Tab 都显示（收藏只在解析页出现，公告是全局入口），
                                 // 位置在收藏图标左侧 —— 与收藏图标共用"图标当源、长成整页"的容器变换手法。
@@ -1600,9 +1596,9 @@ fun MainScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .glassBackdropSource(navLiveBackdrop)
                                 .background(MaterialTheme.colorScheme.background)
                                 .padding(top = innerPadding.calculateTopPadding())
-                                .glassBackdropSource(navLiveBackdrop)
                         ) {
                             tabContent(innerPadding.calculateBottomPadding())
                         }
@@ -2047,4 +2043,18 @@ private fun MainNavigationRail(
             }
         }
     }
+}
+
+/**
+ * 静态顶栏用的空 scrollBehavior：不折叠、不消费任何滚动增量。
+ * 主 Tab 的列表仍通过 nestedScroll(scrollBehavior.nestedScrollConnection) 接入，
+ * 换成空实现后滑动完全交给列表自身。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private object StaticTopBarScrollBehavior : TopAppBarScrollBehavior {
+    override val state = TopAppBarState(0f, 0f, 0f)
+    override val isPinned = true
+    override val snapAnimationSpec: AnimationSpec<Float> = tween()
+    override val flingAnimationSpec: DecayAnimationSpec<Float>? = null
+    override val nestedScrollConnection: NestedScrollConnection = object : NestedScrollConnection {}
 }
