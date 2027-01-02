@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -156,12 +158,12 @@ fun GuangYaLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_guangya_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSendingSms) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSendingSms) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showTutorial = true }, enabled = !isSaving && !isSendingSms) {
+                    GlasmioIconButton(onClick = { showTutorial = true }, enabled = !isSaving && !isSendingSms) {
                         Icon(
                             Icons.Outlined.Info,
                             contentDescription = stringResource(R.string.lg_login_tutorial),
@@ -216,7 +218,7 @@ fun GuangYaLoginScreen(
                     visualTransformation = if (passwordVisible) VisualTransformation.None
                     else PasswordVisualTransformation(),
                     trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        GlasmioIconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                 contentDescription = if (passwordVisible) stringResource(R.string.lg_hide_password) else stringResource(R.string.lg_show_password)
@@ -235,7 +237,7 @@ fun GuangYaLoginScreen(
                     )
                 }
 
-                Button(
+                GlasmioButton(
                     onClick = {
                         scope.launch {
                             isSaving = true
@@ -263,7 +265,7 @@ fun GuangYaLoginScreen(
                 }
 
                 // 登录按键下方的「验证码登录」入口：切到手机号短信验证码表单
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         smsMode = true
                         error = null
@@ -314,7 +316,7 @@ fun GuangYaLoginScreen(
                         enabled = !isSaving,
                         shape = MaterialTheme.shapes.large
                     )
-                    OutlinedButton(
+                    GlasmioButton(
                         onClick = sendSmsCode,
                         enabled = phone.isNotBlank() && countdown == 0 && !isSendingSms,
                         modifier = Modifier.height(56.dp)
@@ -339,7 +341,7 @@ fun GuangYaLoginScreen(
                     )
                 }
 
-                Button(
+                GlasmioButton(
                     onClick = {
                         scope.launch {
                             isSaving = true
@@ -368,7 +370,7 @@ fun GuangYaLoginScreen(
                     }
                 }
 
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         smsMode = false
                         error = null

@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.theme.useNavigationRail
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -1234,7 +1236,7 @@ fun MainScreen(
                                     modifier = Modifier.size(48.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    IconButton(
+                                    GlasmioIconButton(
                                         onClick = {
                                             // 从图标进 = 先看列表（清掉上次「查看详情」直接进详情的请求）
                                             announcementDetailId = null
@@ -1266,7 +1268,7 @@ fun MainScreen(
                                 }
                                 // 解析页标题右上角：解析历史入口，放在公告与收藏图标同一组。
                                 if (currentTab == MainTab.Resolve) {
-                                    IconButton(
+                                    GlasmioIconButton(
                                         onClick = { showHistory = true },
                                         // 与旁边的收藏入口共用容器变换，打开时展开成整页、返回时收回图标。
                                         modifier = Modifier.sharedBounds(
@@ -1282,7 +1284,7 @@ fun MainScreen(
                                 }
                                 // 解析页标题右上角：收藏网盘链接入口
                                 if (currentTab == MainTab.Resolve) {
-                                    IconButton(
+                                    GlasmioIconButton(
                                         onClick = { showBookmarks = true },
                                         // ★ 收藏页就是从这个图标进来的：图标本身当"源"，用同一个 key 做容器变换，
                                         //   打开时图标长成整页、关闭时收回图标（与设置页那三行的做法完全一致）
@@ -1298,7 +1300,7 @@ fun MainScreen(
                                 // ★ 只在账号列表上显示：进了某个网盘的浏览子页时排序没有意义，
                                 //   由 DriveScreen 通过 onSubPageChange 通知本层隐藏。
                                 if (currentTab == MainTab.Drive && !driveSubPageOpen) {
-                                    IconButton(onClick = { showDriveSort = true }) {
+                                    GlasmioIconButton(onClick = { showDriveSort = true }) {
                                         Icon(
                                             imageVector = Icons.Outlined.SwapVert,
                                             contentDescription = stringResource(R.string.vm_main_sort_drives)
@@ -1833,7 +1835,7 @@ fun MainScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             // 那四步是让人在电脑上手翻路径，手机上翻不动 —— 直接给一个跳到预填好权限的表单的入口
-            TextButton(
+            GlasmioButton(
                 onClick = {
                     // 与设置页「GitHub 仓库」同一口径：没有可用浏览器就复制链接，不静默失败
                     if (!AppLinks.openGitHubTokenPage(context)) {
@@ -1841,7 +1843,6 @@ fun MainScreen(
                         SnackbarController.show(AppStrings.get(R.string.vm_github_no_browser_link_copied))
                     }
                 },
-                contentPadding = PaddingValues(0.dp)
             ) {
                 Text(
                     text = stringResource(R.string.vm_github_get_token),
@@ -1869,7 +1870,7 @@ fun MainScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None
                 else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    GlasmioIconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             if (passwordVisible) Icons.Outlined.Visibility
                             else Icons.Outlined.VisibilityOff,

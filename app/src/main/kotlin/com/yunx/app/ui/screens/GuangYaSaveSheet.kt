@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -141,7 +142,7 @@ internal fun GuangYaSaveContent(
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { cloudViewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
+                            GlasmioButton(onClick = { cloudViewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
                         }
                     }
 
@@ -180,7 +181,7 @@ internal fun GuangYaSaveContent(
             Spacer(modifier = Modifier.height(20.dp))
 
             val currentDirName = (cloudState as? GuangYaCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csa_root_dir)
-            Button(
+            GlasmioButton(
                 onClick = {
                     val dirId = (cloudState as? GuangYaCloudUiState.Loaded)?.dirId ?: ""
                     resolveViewModel.saveToCloud(dirId)

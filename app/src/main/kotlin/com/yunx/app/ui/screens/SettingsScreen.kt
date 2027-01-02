@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioSwitch
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -447,7 +449,7 @@ fun SettingsScreen(
             },
             trailing = if (dirCustomized) {
                 {
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             if (engineOn) {
                                 engineDirPath = ""
@@ -527,10 +529,7 @@ fun SettingsScreen(
             onClick = {
                 ThemeController.setCloudThumbnails(context, !ThemeController.cloudThumbnails)
             },
-            checked = ThemeController.cloudThumbnails,
-            trailing = {
-                Switch(checked = ThemeController.cloudThumbnails, onCheckedChange = null)
-            }
+            checked = ThemeController.cloudThumbnails
         )
 
         Spacer(modifier = Modifier.height(ListGroupGap))
@@ -549,10 +548,7 @@ fun SettingsScreen(
                     !ThemeController.clipboardSuggestEnabled
                 )
             },
-            checked = ThemeController.clipboardSuggestEnabled,
-            trailing = {
-                Switch(checked = ThemeController.clipboardSuggestEnabled, onCheckedChange = null)
-            }
+            checked = ThemeController.clipboardSuggestEnabled
         )
 
         Spacer(modifier = Modifier.height(ListGroupGap))
@@ -731,7 +727,7 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showLogDialog = false
                         scope.launch {
@@ -747,7 +743,7 @@ fun SettingsScreen(
                 ) {
                     Text(stringResource(R.string.dialog_log_share))
                 }
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showLogDialog = false
                         scope.launch {
@@ -764,7 +760,7 @@ fun SettingsScreen(
                 ) {
                     Text(stringResource(R.string.dialog_log_save))
                 }
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showLogDialog = false
                         scope.launch {
@@ -783,7 +779,7 @@ fun SettingsScreen(
                 }
                 // 诊断模式开着时额外提供 zip：把 diagnostic_logs 下的分模块日志一次带走
                 if (settingsRepo.diagnosticMode) {
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             showLogDialog = false
                             scope.launch {
@@ -817,7 +813,7 @@ fun SettingsScreen(
         title = { Text(stringResource(R.string.dialog_dev_title)) },
         text = {
             Column {
-                Button(
+                GlasmioButton(
                     onClick = {
                         showDevMenu = false
                         // 调试用途：直接拿 MainScreen 已获取到的真实 Release 弹出更新弹窗（不再发请求、不比较版本号）
@@ -849,7 +845,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(
+                    GlasmioSwitch(
                         checked = diagnosticOn,
                         onCheckedChange = { on ->
                             diagnosticOn = on
@@ -887,7 +883,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(
+                    GlasmioSwitch(
                         checked = downloadDebugOn,
                         onCheckedChange = { on ->
                             if (on) {
@@ -929,7 +925,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        GlasmioSwitch(
                             checked = fullShaOn,
                             onCheckedChange = { on ->
                                 fullShaOn = on
@@ -946,7 +942,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // 导出入口（zip 名 yunx_diagnostic_logs_yyyyMMdd_HHmmss.zip，导出前会先 flush）
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showDevMenu = false
                         scope.launch {
@@ -1365,8 +1361,15 @@ internal fun SettingsItem(
                     tint = LocalGlassColors.current.accent
                 )
             },
-            trailing = trailing,
-            showDisclosure = trailing == null,
+            trailing = trailing ?: if (checked != null) {
+                {
+                    GlasmioSwitch(
+                        checked = checked,
+                        onCheckedChange = { onClick() }
+                    )
+                }
+            } else null,
+            showDisclosure = trailing == null && checked == null,
             showTopSeparator = false,
         )
     }

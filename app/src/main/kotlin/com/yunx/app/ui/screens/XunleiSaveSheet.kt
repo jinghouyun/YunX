@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -159,7 +160,7 @@ internal fun XunleiSaveContent(
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(onClick = { cloudViewModel.loadRoot() }) {
+                        GlasmioButton(onClick = { cloudViewModel.loadRoot() }) {
                             Text(stringResource(R.string.csb_cloud_retry))
                         }
                     }
@@ -207,7 +208,7 @@ internal fun XunleiSaveContent(
             // 转存按钮
             val currentDirName =
                 (cloudState as? XunleiCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csb_move_root_dir)
-            Button(
+            GlasmioButton(
                 onClick = {
                     val dirFid = (cloudState as? XunleiCloudUiState.Loaded)?.dirFid ?: ""
                     resolveViewModel.saveToCloud(dirFid)

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.Manifest
 import android.content.Context
@@ -181,7 +182,7 @@ fun DownloadSettingsScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.settings_download_settings),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)

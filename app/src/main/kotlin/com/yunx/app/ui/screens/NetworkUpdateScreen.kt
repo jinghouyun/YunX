@@ -18,6 +18,9 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioSwitch
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -102,7 +105,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             YunXGlassTopBar(
                 title = stringResource(R.string.settings_network_update),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back)
@@ -204,7 +207,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                TextButton(onClick = { mirrorInput = "" }) {
+                GlasmioButton(onClick = { mirrorInput = "" }) {
                     Text(stringResource(R.string.action_restore_default))
                 }
             }
@@ -257,7 +260,7 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
-                    Switch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
+                    GlasmioSwitch(checked = tempEnabled, onCheckedChange = { tempEnabled = it })
                 }
                 OutlinedTextField(
                     value = tempHost,

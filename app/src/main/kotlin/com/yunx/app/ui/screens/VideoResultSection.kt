@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.R
@@ -279,7 +281,7 @@ private fun VideoResultTopBar(result: VideoParseResult, onBack: () -> Unit) {
             .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
+        GlasmioIconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.sh_back))
         }
         // 平台 Logo：按图标自身形状原样画（不裁圆、不垫底色，理由见 PlatformLogos 的 KDoc）
@@ -326,7 +328,7 @@ private fun ImageSelectionTopBar(
             .padding(start = 4.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onExit) {
+        GlasmioIconButton(onClick = onExit) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.sh_exit_multi_select))
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -341,7 +343,7 @@ private fun ImageSelectionTopBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        TextButton(onClick = onToggleSelectAll) {
+        GlasmioButton(onClick = onToggleSelectAll) {
             Text(if (allSelected) stringResource(R.string.sh_deselect_all) else stringResource(R.string.sh_select_all))
         }
     }
@@ -437,8 +439,8 @@ private fun ImagePagerBar(page: Int, pageCount: Int, total: Int, onPageChange: (
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = { onPageChange(page - 1) }, enabled = page > 0) { Text(stringResource(R.string.sh_prev_page)) }
-        TextButton(onClick = { onPageChange(page + 1) }, enabled = page < pageCount - 1) { Text(stringResource(R.string.sh_next_page)) }
+        GlasmioButton(onClick = { onPageChange(page - 1) }, enabled = page > 0) { Text(stringResource(R.string.sh_prev_page)) }
+        GlasmioButton(onClick = { onPageChange(page + 1) }, enabled = page < pageCount - 1) { Text(stringResource(R.string.sh_next_page)) }
     }
 }
 
@@ -510,7 +512,7 @@ private fun ImageGridCell(
                     modifier = Modifier.align(Alignment.TopEnd)
                 )
             } else {
-                IconButton(
+                GlasmioIconButton(
                     onClick = onDownload,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
@@ -556,7 +558,7 @@ private fun DownloadAllBar(result: VideoParseResult, onDownloadAll: () -> Unit) 
     // 没有媒体时不占位（空结果通常意味着解析没拿到直链）
     if (result.medias.isEmpty()) return
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Button(
+        GlasmioButton(
             onClick = onDownloadAll,
             modifier = Modifier
                 .fillMaxWidth()
@@ -709,7 +711,7 @@ private fun VideoMediaRow(
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // 预览：图片/视频/音频都能直接在线看，不必先下载
-                    IconButton(onClick = onPreview, modifier = Modifier.size(36.dp)) {
+                    GlasmioIconButton(onClick = onPreview, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Visibility,
                             contentDescription = stringResource(R.string.sh_preview),
@@ -719,7 +721,7 @@ private fun VideoMediaRow(
                     }
                     // 仅下载音频：只有视频才有音轨（图片没有，音频本身就是音频）
                     if (media.kind == VideoMediaKind.VIDEO) {
-                        IconButton(onClick = onDownloadAudio, modifier = Modifier.size(36.dp)) {
+                        GlasmioIconButton(onClick = onDownloadAudio, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = Icons.Outlined.MusicNote,
                                 contentDescription = stringResource(R.string.sh_download_audio_only),
@@ -728,7 +730,7 @@ private fun VideoMediaRow(
                             )
                         }
                     }
-                    TextButton(onClick = onDownload) {
+                    GlasmioButton(onClick = onDownload) {
                         Text(stringResource(R.string.sh_download))
                     }
                 }

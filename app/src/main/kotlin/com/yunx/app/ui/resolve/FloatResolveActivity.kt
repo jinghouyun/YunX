@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.resolve
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
@@ -482,7 +484,7 @@ private fun FloatInputContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = onClose) {
+            GlasmioIconButton(onClick = onClose) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.action_cancel),
@@ -552,7 +554,6 @@ private fun FloatInputContent(
             },
             minLines = 3,
             maxLines = 5,
-            shape = MaterialTheme.shapes.large
         )
 
         // 提取码输入框
@@ -583,13 +584,13 @@ private fun FloatInputContent(
         }
 
         // 开始解析大按钮
-        Button(
+        GlasmioButton(
             onClick = onStartResolve,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp),
             enabled = link.isNotBlank(),
-            shape = MaterialTheme.shapes.large
+            emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Prominent
         ) {
             Text(
                 text = stringResource(R.string.rs_start_resolve),
@@ -647,14 +648,14 @@ private fun FloatClipboardSuggestCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) {
+                GlasmioButton(onClick = onDismiss) {
                     Text(
                         text = stringResource(R.string.rs_ignore),
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = onPaste) {
+                GlasmioButton(onClick = onPaste) {
                     Text(stringResource(R.string.rs_paste_and_resolve))
                 }
             }
@@ -684,7 +685,7 @@ private fun FloatLoadingContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(20.dp))
-        TextButton(onClick = onCancel) {
+        GlasmioButton(onClick = onCancel) {
             Text(stringResource(R.string.action_cancel))
         }
     }
@@ -714,7 +715,7 @@ private fun FloatDetailContent(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            GlasmioIconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = null
@@ -792,7 +793,7 @@ private fun FloatDetailContent(
                             Spacer(modifier = Modifier.width(8.dp))
                             if (onSave != null) {
                                 // 行内「转存」按钮：打开平台目录选择器；与主界面文件操作弹窗同一图标与文案
-                                IconButton(
+                                GlasmioIconButton(
                                     onClick = { onSave(file) },
                                     enabled = !saving
                                 ) {
@@ -804,7 +805,7 @@ private fun FloatDetailContent(
                                 }
                             }
                             if (!file.isdir) {
-                                IconButton(onClick = { onFileDownload(file) }, enabled = !saving) {
+                                GlasmioIconButton(onClick = { onFileDownload(file) }, enabled = !saving) {
                                     Icon(
                                         imageVector = Icons.Outlined.Download,
                                         contentDescription = stringResource(R.string.dl_start_download),
@@ -901,7 +902,7 @@ private fun FloatVideoContent(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            GlasmioIconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = null
@@ -955,7 +956,7 @@ private fun FloatVideoContent(
                             )
                         }
                     }
-                    IconButton(onClick = { onDownloadMedia(media) }) {
+                    GlasmioIconButton(onClick = { onDownloadMedia(media) }) {
                         Icon(
                             imageVector = Icons.Outlined.Download,
                             contentDescription = stringResource(R.string.dl_start_download),
@@ -997,7 +998,7 @@ private fun FloatSaveContent(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack, enabled = !viewModel.isSaving) {
+            GlasmioIconButton(onClick = onBack, enabled = !viewModel.isSaving) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = null

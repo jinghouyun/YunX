@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import androidx.compose.ui.draw.clip
@@ -205,11 +206,11 @@ fun Pan115AccountSheet(
                         horizontalArrangement = Arrangement.End
                     ) {
                         if (cookieTruncated) {
-                            TextButton(onClick = { showFullCookie = !showFullCookie }) {
+                            GlasmioButton(onClick = { showFullCookie = !showFullCookie }) {
                                 Text(if (showFullCookie) stringResource(R.string.sh_collapse) else stringResource(R.string.sh_expand_all))
                             }
                         }
-                        TextButton(
+                        GlasmioButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 clipboard.setPrimaryClip(ClipData.newPlainText("pan115_cookie", account.cookie))

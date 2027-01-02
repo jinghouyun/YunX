@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -301,13 +303,13 @@ internal fun HistoryContent(
                         else -> Icons.AutoMirrored.Filled.ArrowBack to
                             stringResource(R.string.rs_back)
                     }
-                    IconButton(onClick = { back() }, enabled = !deletingSelection) {
+                    GlasmioIconButton(onClick = { back() }, enabled = !deletingSelection) {
                         Icon(icon, contentDescription = description)
                     }
                 },
                 actions = {
                     if (multiSelectMode) {
-                        TextButton(
+                        GlasmioButton(
                             enabled = !deletingSelection,
                             onClick = {
                                 selectedIds = if (allSelected) emptyList() else filtered.map { it.id }
@@ -315,7 +317,7 @@ internal fun HistoryContent(
                         ) {
                             Text(stringResource(if (allSelected) R.string.rs_deselect_all else R.string.rs_select_all))
                         }
-                        IconButton(
+                        GlasmioIconButton(
                             enabled = selected.isNotEmpty() && !deletingSelection,
                             onClick = { pendingDeleteIds = selected.toSet() }
                         ) {
@@ -323,7 +325,7 @@ internal fun HistoryContent(
                         }
                     } else {
                         if (!history.isNullOrEmpty() && !loadFailed) {
-                            IconButton(
+                            GlasmioIconButton(
                                 enabled = !deletingSelection,
                                 onClick = {
                                     if (searchOpen) closeSearch() else searchOpen = true
@@ -336,7 +338,7 @@ internal fun HistoryContent(
                                     )
                                 )
                             }
-                            IconButton(
+                            GlasmioIconButton(
                                 enabled = !deletingSelection,
                                 onClick = { showClearConfirm = true }
                             ) {
@@ -724,7 +726,7 @@ private fun HistorySearchField(
         },
         trailingIcon = {
             if (query.isNotEmpty()) {
-                IconButton(onClick = onClear) {
+                GlasmioIconButton(onClick = onClear) {
                     Icon(
                         Icons.Outlined.Close,
                         contentDescription = stringResource(R.string.rs_history_search_clear),
@@ -838,7 +840,7 @@ private fun HistoryRow(
                     )
                     Spacer(Modifier.weight(1f))
                     if (!multiSelectMode) {
-                        IconButton(onClick = onMore, modifier = Modifier.size(28.dp)) {
+                        GlasmioIconButton(onClick = onMore, modifier = Modifier.size(28.dp)) {
                             Icon(
                                 Icons.Outlined.MoreVert,
                                 contentDescription = stringResource(R.string.rs_history_more),
@@ -1039,7 +1041,7 @@ private fun HistoryEmpty(onAction: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(20.dp))
-        FilledTonalButton(onClick = onAction) {
+        GlasmioButton(onClick = onAction) {
             Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.rs_history_empty_action))
@@ -1076,7 +1078,7 @@ private fun HistoryError(onRetry: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
-        FilledTonalButton(onClick = onRetry) {
+        GlasmioButton(onClick = onRetry) {
             Icon(Icons.Outlined.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.rs_history_retry))
@@ -1116,7 +1118,7 @@ private fun HistoryNoResults(query: String, onClearSearch: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onClearSearch) {
+            GlasmioButton(onClick = onClearSearch) {
                 Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.rs_history_clear_search))

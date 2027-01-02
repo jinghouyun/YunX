@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.resolve
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import com.yunx.app.ui.components.YunXGlassAlertDialog
@@ -140,7 +141,7 @@ fun DownloadLinkDialog(
                             overflow = TextOverflow.Ellipsis
                         )
                     }
-                    TextButton(onClick = {
+                    GlasmioButton(onClick = {
                         copyToClipboard(context, link.downloadUrl)
                         SnackbarController.show(AppStrings.get(R.string.sh_download_link_copied))
                     }) {

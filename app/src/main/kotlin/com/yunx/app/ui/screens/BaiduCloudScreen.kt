@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.ui.SnackbarController
 import androidx.activity.compose.BackHandler
@@ -253,8 +255,8 @@ fun BaiduCloudScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = onExit) { Text(stringResource(R.string.csa_back)) }
-                            TextButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
+                            GlasmioButton(onClick = onExit) { Text(stringResource(R.string.csa_back)) }
+                            GlasmioButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
                         }
                     }
                 }
@@ -289,7 +291,7 @@ fun BaiduCloudScreen(
                                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (viewModel.multiSelectMode) {
-                                            IconButton(onClick = { viewModel.exitMultiSelect() }) {
+                                            GlasmioIconButton(onClick = { viewModel.exitMultiSelect() }) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csa_cd_cancel_selection))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -304,11 +306,11 @@ fun BaiduCloudScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            TextButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
+                                            GlasmioButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
                                                 Text(if (viewModel.selected.size == displayFiles.size) stringResource(R.string.csa_deselect_all) else stringResource(R.string.csa_select_all))
                                             }
                                         } else {
-                                            IconButton(onClick = onExit) {
+                                            GlasmioIconButton(onClick = onExit) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csa_back))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -327,7 +329,7 @@ fun BaiduCloudScreen(
                                                 )
                                             }
                                             // 放大镜：点击展开/收起搜索框
-                                            IconButton(onClick = { showSearch = !showSearch }) {
+                                            GlasmioIconButton(onClick = { showSearch = !showSearch }) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Search,
                                                     contentDescription = if (showSearch) stringResource(R.string.csa_cd_close_search) else stringResource(R.string.csa_cd_search_files),
@@ -371,7 +373,7 @@ fun BaiduCloudScreen(
                                                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                                 trailingIcon = {
                                                     if (searchQuery.isNotEmpty()) {
-                                                        IconButton(onClick = { searchQuery = "" }) {
+                                                        GlasmioIconButton(onClick = { searchQuery = "" }) {
                                                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.csa_cd_clear_search))
                                                         }
                                                     }
@@ -724,7 +726,7 @@ Column(
         }
         Spacer(modifier = Modifier.height(16.dp))
         val dirName = (moveState as? BaiduCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csa_root_dir)
-        Button(
+        GlasmioButton(
             onClick = {
                 val to = (moveState as? BaiduCloudUiState.Loaded)?.dirPath ?: "/"
                 if (viewModel.multiSelectMode) viewModel.moveSelected(to) else viewModel.moveFile(to)

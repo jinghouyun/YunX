@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -248,9 +249,8 @@ private fun PermissionCard(
             // ★ 已授权就不显示操作按钮：「去设置」只在真的需要用户动手时才出现
             if (!granted && actionText != null) {
                 Spacer(modifier = Modifier.height(10.dp))
-                FilledTonalButton(
+                GlasmioButton(
                     onClick = onAction,
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
                 ) {
                     Text(text = actionText, style = MaterialTheme.typography.labelLarge)
                 }

@@ -18,6 +18,9 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioSwitch
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -872,7 +875,7 @@ fun DriveScreen(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                 )
                 // 浏览我的主页
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showGitHubSheet = false
                         onGitHubBrowseHome()
@@ -880,7 +883,7 @@ fun DriveScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 ) { Text(stringResource(R.string.csb_drive_github_browse_home), modifier = Modifier.fillMaxWidth()) }
                 // 配置 Token
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showGitHubSheet = false
                         onGitHubTokenClick()
@@ -888,7 +891,7 @@ fun DriveScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 ) { Text(stringResource(R.string.csb_drive_github_config_token), modifier = Modifier.fillMaxWidth()) }
                 // 清除 Token
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         showGitHubSheet = false
                         onGitHubClearToken()
@@ -1045,7 +1048,7 @@ private fun DriveAccountCardContent(
         }
 
         when {
-            account.isLoggedIn && onMoreClick != null -> IconButton(onClick = onMoreClick) {
+            account.isLoggedIn && onMoreClick != null -> GlasmioIconButton(onClick = onMoreClick) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
                     contentDescription = stringResource(R.string.csb_drive_more),
@@ -1173,7 +1176,7 @@ private fun DriveSortDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(checked = hideUnlogged, onCheckedChange = onToggleHide)
+                    GlasmioSwitch(checked = hideUnlogged, onCheckedChange = onToggleHide)
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 Row(
@@ -1186,7 +1189,7 @@ private fun DriveSortDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = onReset) { Text(stringResource(R.string.csb_drive_restore_default)) }
+                    GlasmioButton(onClick = onReset) { Text(stringResource(R.string.csb_drive_restore_default)) }
                 }
                 // 11 行会超出 AlertDialog 的默认高度：给高度上限再滚动，别把「完成」顶出屏幕
                 Column(
@@ -1224,7 +1227,7 @@ private fun DriveSortDialog(
                                 )
                             }
                             // 首行禁用上移、末行禁用下移：边界点不动，避免「点了没反应」的疑惑
-                            IconButton(
+                            GlasmioIconButton(
                                 onClick = { onMove(index, index - 1) },
                                 enabled = index > 0
                             ) {
@@ -1233,7 +1236,7 @@ private fun DriveSortDialog(
                                     contentDescription = stringResource(R.string.csb_drive_move_up, account.name)
                                 )
                             }
-                            IconButton(
+                            GlasmioIconButton(
                                 onClick = { onMove(index, index + 1) },
                                 enabled = index < accounts.lastIndex
                             ) {

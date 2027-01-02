@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.webkit.CookieManager
@@ -162,13 +164,13 @@ fun QuarkLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_quark_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
                     // 手动输入 Cookie
-                    IconButton(
+                    GlasmioIconButton(
                         onClick = { if (!isSaving && !isSavingManual) showCookieDialog = true },
                         enabled = !isSaving && !isSavingManual
                     ) {
@@ -178,7 +180,7 @@ fun QuarkLoginScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             scope.launch {
                                 isSaving = true

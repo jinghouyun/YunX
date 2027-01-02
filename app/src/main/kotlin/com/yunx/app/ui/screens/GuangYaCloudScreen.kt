@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.platform.LocalContext
 import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.ui.SnackbarController
@@ -208,8 +210,8 @@ fun GuangYaCloudScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = onExit) { Text(stringResource(R.string.csa_back)) }
-                            TextButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
+                            GlasmioButton(onClick = onExit) { Text(stringResource(R.string.csa_back)) }
+                            GlasmioButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csa_retry)) }
                         }
                     }
                 }
@@ -242,7 +244,7 @@ fun GuangYaCloudScreen(
                                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (viewModel.multiSelectMode) {
-                                            IconButton(onClick = { viewModel.exitMultiSelect() }) {
+                                            GlasmioIconButton(onClick = { viewModel.exitMultiSelect() }) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csa_cd_cancel_selection))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -257,11 +259,11 @@ fun GuangYaCloudScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            TextButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
+                                            GlasmioButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
                                                 Text(if (viewModel.selected.size == displayFiles.size) stringResource(R.string.csa_deselect_all) else stringResource(R.string.csa_select_all))
                                             }
                                         } else {
-                                            IconButton(onClick = onExit) {
+                                            GlasmioIconButton(onClick = onExit) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csa_back))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -279,7 +281,7 @@ fun GuangYaCloudScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            IconButton(onClick = { showSearch = !showSearch }) {
+                                            GlasmioIconButton(onClick = { showSearch = !showSearch }) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Search,
                                                     contentDescription = if (showSearch) stringResource(R.string.csa_cd_close_search) else stringResource(R.string.csa_cd_search_files),
@@ -318,7 +320,7 @@ fun GuangYaCloudScreen(
                                                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                                 trailingIcon = {
                                                     if (searchQuery.isNotEmpty()) {
-                                                        IconButton(onClick = { searchQuery = "" }) {
+                                                        GlasmioIconButton(onClick = { searchQuery = "" }) {
                                                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.csa_cd_clear_search))
                                                         }
                                                     }
@@ -606,7 +608,7 @@ private fun GuangYaMoveStep(
         }
         Spacer(modifier = Modifier.height(16.dp))
         val dirName = (moveState as? GuangYaCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csa_root_dir)
-        Button(
+        GlasmioButton(
             onClick = {
                 val to = (moveState as? GuangYaCloudUiState.Loaded)?.dirId ?: ""
                 if (viewModel.multiSelectMode) viewModel.moveSelected(to) else viewModel.moveFile(to)

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import com.yunx.app.R
 
@@ -160,7 +161,7 @@ internal fun SaveToCloudContent(
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(onClick = { cloudViewModel.loadRoot() }) {
+                        GlasmioButton(onClick = { cloudViewModel.loadRoot() }) {
                             Text(stringResource(R.string.sh_retry))
                         }
                     }
@@ -208,7 +209,7 @@ internal fun SaveToCloudContent(
             // 转存按钮
             val currentDirName =
                 (cloudState as? QuarkCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.sh_root_dir)
-            Button(
+            GlasmioButton(
                 onClick = {
                     val dirFid = (cloudState as? QuarkCloudUiState.Loaded)?.dirFid ?: "0"
                     resolveViewModel.saveToCloud(dirFid)

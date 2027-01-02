@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.ContentValues
 import android.content.Context
@@ -146,7 +148,7 @@ fun SupportScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.vm_support_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
                 },
@@ -254,7 +256,7 @@ fun SupportScreen(
             )
 
             // ---------- 保存到相册 ----------
-            Button(
+            GlasmioButton(
                 onClick = {
                     scope.launch {
                         // Android 9- 保存相册前检查并动态申请存储权限

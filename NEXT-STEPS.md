@@ -102,3 +102,4 @@
   - 顶栏样式：`glass_topbar_style` 0..4（GlasmioTopBarStyle：默认 / 紧凑大标题 / 大标题 / 双行 / 双行居左）
   - 背景壁纸：`glass_wallpaper` 0..4（海蓝渐变 / 极光紫 / 薄荷青 / 暖阳橙 / 极简灰），`YunXGlassHost` 按预设派生渐变采样层
 - 2027-01-02 第二轮：设置页行组件照 sample 抄：`SettingsItem` 内部改 `GlasmioListRow`（标题/副标题/前置图标/披露箭头），`SectionLabel`/`ThemeSectionLabel` 改 `GlasmioCardTitle` → SUCCESS（3m12s）
+- 2027-01-02 第三轮（继续照 sample 抄控件）：全工程 Material `Button/TextButton/OutlinedButton/FilledTonalButton` 190 处换 `GlasmioButton`（去掉 4 处不支持的 colors/contentPadding/shape，两处主按钮给 `GlassEmphasis.Prominent`，一处错误色按钮改 `destructive = true`），`IconButton` 143 处换 `GlasmioIconButton`（共 73 个文件）；`SettingsItem` 的 checked 行改由自身渲染 `GlasmioSwitch`（去掉 2 处调用方 trailing Switch），Settings/Theme/Drive/NetworkUpdate 里带回调的 `Switch` 换 `GlasmioSwitch`。还留着：带 `onCheckedChange = null` 的行内 M3 Switch、`OutlinedTextField/TextField`（66+68 处，API 差异大需逐处改）、`FilterChip/RadioButton/Checkbox`。构建 SUCCESS（3m16s）。

@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -287,7 +289,7 @@ internal fun CloudAddMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        GlasmioIconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = Icons.Outlined.Add,
                 contentDescription = stringResource(R.string.csa_cd_new),
@@ -604,7 +606,7 @@ internal fun QuarkMoveStep(
 
         Spacer(modifier = Modifier.height(16.dp))
         val dirName = (moveState as? QuarkCloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csa_root_dir)
-        Button(
+        GlasmioButton(
             onClick = {
                 val to = (moveState as? QuarkCloudUiState.Loaded)?.dirFid ?: "0"
                 viewModel.moveFile(to)
@@ -757,7 +759,7 @@ private fun ShareStep(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        Button(
+        GlasmioButton(
             onClick = {
                 // 提取码规则决定提交内容：
                 // - OPTIONAL：按用户选择决定是否带提取码
@@ -840,7 +842,7 @@ private fun RenameStep(
             shape = MaterialTheme.shapes.large
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
+        GlasmioButton(
             onClick = { onRename(name.trim()) },
             enabled = !operating && nameError == null && name.trim() != file.fname,
             modifier = Modifier
@@ -881,13 +883,10 @@ private fun ConfirmDeleteContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
+        GlasmioButton(
             onClick = onConfirm,
             enabled = !operating,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError
-            ),
+            destructive = true,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 50.dp)
@@ -895,7 +894,7 @@ private fun ConfirmDeleteContent(
             Text(stringResource(R.string.csa_delete))
         }
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(
+        GlasmioButton(
             onClick = onCancel,
             enabled = !operating,
             modifier = Modifier
@@ -1030,7 +1029,7 @@ internal fun StepHeader(
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack, enabled = !LocalFileOperationBusy.current) {
+        GlasmioIconButton(onClick = onBack, enabled = !LocalFileOperationBusy.current) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.csa_back)

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -113,7 +114,7 @@ fun AboutScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.vm_about_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
                 },

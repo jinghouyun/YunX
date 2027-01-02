@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.webkit.WebChromeClient
@@ -173,12 +175,12 @@ fun XunleiWebLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_xunlei_web_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
-                    IconButton(
+                    GlasmioIconButton(
                         onClick = { if (!isSaving && !isSavingManual) showPasteDialog = true },
                         enabled = !isSaving && !isSavingManual
                     ) {
@@ -188,7 +190,7 @@ fun XunleiWebLoginScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             scope.launch {
                                 isSaving = true

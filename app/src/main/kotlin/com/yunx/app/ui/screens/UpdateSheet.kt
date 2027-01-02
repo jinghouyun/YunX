@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -199,7 +200,7 @@ fun UpdateSheet(
 
             // ① 主按钮：命中网盘链接时走网盘更新，否则从 GitHub 下载
             if (netdiskUrl != null) {
-                Button(
+                GlasmioButton(
                     onClick = { onNetdiskUpdate(netdiskUrl) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -214,7 +215,7 @@ fun UpdateSheet(
                     Text(stringResource(R.string.vm_update_netdisk))
                 }
             } else {
-                Button(
+                GlasmioButton(
                     onClick = onDownload,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -234,7 +235,7 @@ fun UpdateSheet(
 
             // ② 次按钮
             if (netdiskUrl != null) {
-                OutlinedButton(
+                GlasmioButton(
                     onClick = { showGithubOptions = true },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -249,7 +250,7 @@ fun UpdateSheet(
                     Text(stringResource(R.string.vm_update_github_download))
                 }
             } else {
-                OutlinedButton(
+                GlasmioButton(
                     onClick = onDownloadMirror,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -273,11 +274,11 @@ fun UpdateSheet(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onIgnore) {
+                GlasmioButton(onClick = onIgnore) {
                     Text(stringResource(R.string.vm_update_ignore), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                TextButton(onClick = onLater) {
+                GlasmioButton(onClick = onLater) {
                     Text(stringResource(R.string.vm_update_later), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -298,7 +299,7 @@ fun UpdateSheet(
             ),
         ) {
                 Column {
-                    Button(
+                    GlasmioButton(
                         onClick = {
                             showGithubOptions = false
                             onDownload()
@@ -314,7 +315,7 @@ fun UpdateSheet(
                         Text(stringResource(R.string.vm_update_github_direct))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
+                    GlasmioButton(
                         onClick = {
                             showGithubOptions = false
                             onDownloadMirror()
@@ -330,7 +331,7 @@ fun UpdateSheet(
                         Text(stringResource(R.string.vm_update_mirror_accelerated))
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
+                    GlasmioButton(
                         onClick = {
                             showGithubOptions = false
                             // 打开 Release 页面（html_url 缺失时退回 releases/latest）

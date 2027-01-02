@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.resolve
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -264,7 +266,7 @@ fun ShareDetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (viewModel.multiSelectMode) {
                             // 多选模式：取消选择
-                            IconButton(onClick = { viewModel.exitMultiSelect() }) {
+                            GlasmioIconButton(onClick = { viewModel.exitMultiSelect() }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.rs_cancel_selection)
@@ -289,7 +291,7 @@ fun ShareDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
+                            GlasmioButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
                                 Text(
                                     if (viewModel.selected.size == displayFiles.size) {
                                         stringResource(R.string.rs_deselect_all)
@@ -299,7 +301,7 @@ fun ShareDetailScreen(
                                 )
                             }
                         } else {
-                            IconButton(onClick = onExit) {
+                            GlasmioIconButton(onClick = onExit) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.rs_back)
@@ -329,14 +331,14 @@ fun ShareDetailScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            IconButton(onClick = { showAddBookmark = true }) {
+                            GlasmioIconButton(onClick = { showAddBookmark = true }) {
                                 Icon(
                                     imageVector = Icons.Outlined.BookmarkAdd,
                                     contentDescription = stringResource(R.string.rs_add_to_bookmark),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            IconButton(onClick = { showSearch = !showSearch }) {
+                            GlasmioIconButton(onClick = { showSearch = !showSearch }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Search,
                                     contentDescription = if (showSearch) {
@@ -382,7 +384,7 @@ fun ShareDetailScreen(
                                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
+                                        GlasmioIconButton(onClick = { searchQuery = "" }) {
                                             Icon(
                                                 Icons.Filled.Close,
                                                 contentDescription = stringResource(R.string.rs_clear_search)
@@ -900,7 +902,7 @@ internal fun ShareFileRow(
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onMore != null) {
-                        IconButton(onClick = onMore, modifier = Modifier.size(36.dp)) {
+                        GlasmioIconButton(onClick = onMore, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = Icons.Outlined.MoreVert,
                                 contentDescription = stringResource(R.string.rs_more),

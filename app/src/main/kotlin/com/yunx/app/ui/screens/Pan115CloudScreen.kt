@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassAlertDialog
 import com.yunx.app.R
 import com.yunx.app.ui.SnackbarController
@@ -232,8 +234,8 @@ fun Pan115CloudScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = onExit) { Text(stringResource(R.string.csb_cloud_back)) }
-                            TextButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csb_cloud_retry)) }
+                            GlasmioButton(onClick = onExit) { Text(stringResource(R.string.csb_cloud_back)) }
+                            GlasmioButton(onClick = { viewModel.loadRoot() }) { Text(stringResource(R.string.csb_cloud_retry)) }
                         }
                     }
                 }
@@ -268,7 +270,7 @@ fun Pan115CloudScreen(
                                 Column(modifier = Modifier.padding(bottom = 8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (viewModel.multiSelectMode) {
-                                            IconButton(onClick = { viewModel.exitMultiSelect() }) {
+                                            GlasmioIconButton(onClick = { viewModel.exitMultiSelect() }) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csb_cloud_cancel_select))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -283,11 +285,11 @@ fun Pan115CloudScreen(
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
-                                            TextButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
+                                            GlasmioButton(onClick = { viewModel.toggleSelectAll(displayFiles) }) {
                                                 Text(if (viewModel.selected.size == displayFiles.size) stringResource(R.string.csb_cloud_deselect_all) else stringResource(R.string.csb_cloud_select_all))
                                             }
                                         } else {
-                                            IconButton(onClick = onExit) {
+                                            GlasmioIconButton(onClick = onExit) {
                                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.csb_cloud_back))
                                             }
                                             Column(modifier = Modifier.weight(1f)) {
@@ -306,7 +308,7 @@ fun Pan115CloudScreen(
                                                 )
                                             }
                                             // 放大镜：点击展开/收起搜索框
-                                            IconButton(onClick = { showSearch = !showSearch }) {
+                                            GlasmioIconButton(onClick = { showSearch = !showSearch }) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Search,
                                                     contentDescription = if (showSearch) stringResource(R.string.csb_cloud_close_search) else stringResource(R.string.csb_cloud_search_files),
@@ -350,7 +352,7 @@ fun Pan115CloudScreen(
                                                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                                                 trailingIcon = {
                                                     if (searchQuery.isNotEmpty()) {
-                                                        IconButton(onClick = { searchQuery = "" }) {
+                                                        GlasmioIconButton(onClick = { searchQuery = "" }) {
                                                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.csb_cloud_clear_search))
                                                         }
                                                     }
@@ -662,7 +664,7 @@ private fun Pan115MoveStep(
         }
         Spacer(modifier = Modifier.height(16.dp))
         val dirName = (moveState as? Pan115CloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csb_move_root_dir)
-        Button(
+        GlasmioButton(
             onClick = {
                 val to = (moveState as? Pan115CloudUiState.Loaded)?.dirId ?: Pan115Constants.ROOT_CID
                 if (viewModel.multiSelectMode) viewModel.moveSelected(to) else viewModel.moveFile(to)

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioCard
 import androidx.compose.ui.draw.clip
@@ -203,8 +204,8 @@ private fun VideoPlatformCardContent(
 
         when {
             !enabled -> Unit
-            account != null -> TextButton(onClick = { onManage(platform) }) { Text(stringResource(R.string.sh_manage)) }
-            else -> TextButton(onClick = { onLogin(platform) }) { Text(stringResource(R.string.sh_login)) }
+            account != null -> GlasmioButton(onClick = { onManage(platform) }) { Text(stringResource(R.string.sh_manage)) }
+            else -> GlasmioButton(onClick = { onLogin(platform) }) { Text(stringResource(R.string.sh_login)) }
         }
     }
 }

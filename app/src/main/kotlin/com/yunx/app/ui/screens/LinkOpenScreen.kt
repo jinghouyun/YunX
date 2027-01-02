@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Intent
 import android.net.Uri
@@ -105,7 +106,7 @@ fun LinkOpenScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             YunXGlassTopBar(
                 title = stringResource(R.string.vm_link_open_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
                 },

@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import androidx.compose.ui.draw.clip
@@ -123,8 +124,8 @@ fun UCAccountSheet(
                     Text(displayCookie, style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        if (cookieTruncated) TextButton(onClick = { showFullCookie = !showFullCookie }) { Text(if (showFullCookie) stringResource(R.string.sh_collapse) else stringResource(R.string.sh_expand_all)) }
-                        TextButton(onClick = {
+                        if (cookieTruncated) GlasmioButton(onClick = { showFullCookie = !showFullCookie }) { Text(if (showFullCookie) stringResource(R.string.sh_collapse) else stringResource(R.string.sh_expand_all)) }
+                        GlasmioButton(onClick = {
                             copyToClipboard(context, account.cookie)
                             SnackbarController.show(AppStrings.get(R.string.sh_cookie_copied))
                         }) {

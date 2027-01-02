@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -87,7 +88,7 @@ fun LanguageScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             YunXGlassTopBar(
                 title = stringResource(R.string.settings_language),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },

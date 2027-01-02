@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import androidx.compose.ui.draw.clip
@@ -296,7 +297,7 @@ private fun VideoAccountRow(
             )
         }
         Box {
-            IconButton(onClick = { menuExpanded = true }) {
+            GlasmioIconButton(onClick = { menuExpanded = true }) {
                 Icon(
                     imageVector = Icons.Outlined.MoreVert,
                     contentDescription = stringResource(R.string.sh_account_actions),

@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Context
 import android.graphics.Bitmap
@@ -181,14 +183,14 @@ fun Pan123LoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_pan123_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSavingManual && !isLoggingIn) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSavingManual && !isLoggingIn) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
                     // 「保存」与「粘贴」只对网页登录有意义，账号密码模式下不显示，避免误点
                     if (mode == MODE_WEB) {
-                        IconButton(
+                        GlasmioIconButton(
                             onClick = { if (!isSaving && !isSavingManual) showTokenDialog = true },
                             enabled = !isSaving && !isSavingManual
                         ) {
@@ -198,7 +200,7 @@ fun Pan123LoginScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        TextButton(
+                        GlasmioButton(
                             onClick = {
                                 scope.launch {
                                     isSaving = true
@@ -439,7 +441,7 @@ private fun AccountPasswordForm(
             label = { Text(stringResource(R.string.lg_password)) },
             leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
             trailingIcon = {
-                IconButton(onClick = onTogglePasswordVisible) {
+                GlasmioIconButton(onClick = onTogglePasswordVisible) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                         contentDescription = if (passwordVisible) stringResource(R.string.lg_hide_password) else stringResource(R.string.lg_show_password)
@@ -460,7 +462,7 @@ private fun AccountPasswordForm(
                 color = MaterialTheme.colorScheme.error
             )
         }
-        Button(
+        GlasmioButton(
             onClick = onSubmit,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             enabled = account.isNotBlank() && password.isNotEmpty() && !busy

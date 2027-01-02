@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.webkit.CookieManager
@@ -157,19 +159,19 @@ fun UCLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_uc_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
-                    IconButton(
+                    GlasmioIconButton(
                         onClick = { if (!isSaving && !isSavingManual) showCookieDialog = true },
                         enabled = !isSaving && !isSavingManual
                     ) {
                         Icon(Icons.Outlined.ContentPaste, contentDescription = stringResource(R.string.lg_manual_cookie),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             scope.launch {
                                 isSaving = true

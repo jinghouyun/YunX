@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -105,12 +107,12 @@ fun LanzouLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_lanzou_title),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showTutorial = true }, enabled = !isSaving) {
+                    GlasmioIconButton(onClick = { showTutorial = true }, enabled = !isSaving) {
                         Icon(
                             Icons.Outlined.Info,
                             contentDescription = stringResource(R.string.lg_login_instructions),
@@ -162,7 +164,7 @@ fun LanzouLoginScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None
                 else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    GlasmioIconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                             contentDescription = if (passwordVisible) stringResource(R.string.lg_hide_password) else stringResource(R.string.lg_show_password)
@@ -181,7 +183,7 @@ fun LanzouLoginScreen(
                 )
             }
 
-            Button(
+            GlasmioButton(
                 onClick = {
                     scope.launch {
                         isSaving = true

@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -121,17 +123,17 @@ fun AnnouncementListPage(
             YunXGlassTopBar(
                 title = stringResource(R.string.vm_announcements_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.vm_back))
                     }
                 },
                 actions = {
                     if (state.items.isNotEmpty()) {
-                        IconButton(onClick = onMarkAllRead) {
+                        GlasmioIconButton(onClick = onMarkAllRead) {
                             Icon(Icons.Outlined.DoneAll, contentDescription = stringResource(R.string.vm_announcement_mark_all_read))
                         }
                     }
-                    IconButton(onClick = onRefresh) {
+                    GlasmioIconButton(onClick = onRefresh) {
                         Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.vm_refresh))
                     }
                 },
@@ -385,7 +387,7 @@ private fun LoadMoreFooter(loading: Boolean, onClick: () -> Unit) {
                 strokeWidth = 2.dp
             )
         } else {
-            TextButton(onClick = onClick) { Text(stringResource(R.string.vm_load_more)) }
+            GlasmioButton(onClick = onClick) { Text(stringResource(R.string.vm_load_more)) }
         }
     }
 }
@@ -440,6 +442,6 @@ private fun AnnouncementErrorState(
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.vm_retry)) }
+        GlasmioButton(onClick = onRetry) { Text(stringResource(R.string.vm_retry)) }
     }
 }

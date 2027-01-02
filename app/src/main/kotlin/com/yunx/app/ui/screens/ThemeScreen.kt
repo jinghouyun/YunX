@@ -18,6 +18,9 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioSwitch
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.ComponentName
 import android.content.pm.PackageManager
@@ -214,7 +217,7 @@ fun ThemeScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.theme_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
@@ -327,7 +330,7 @@ fun ThemeScreen(
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
-                    Switch(
+                    GlasmioSwitch(
                         checked = imageScroll,
                         onCheckedChange = {
                             imageScroll = it
@@ -428,7 +431,7 @@ fun ThemeScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Switch(
+                                    GlasmioSwitch(
                                         checked = ThemeController.colorMode == 0,
                                         onCheckedChange = { on ->
                                             ThemeController.setColorMode(context, if (on) 0 else 1)
@@ -843,9 +846,9 @@ internal fun ColorPickerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                    GlasmioButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(onClick = { onColorSelected(currentColor.toArgb().toLong() and 0xFFFFFFFFL) }) {
+                    GlasmioButton(onClick = { onColorSelected(currentColor.toArgb().toLong() and 0xFFFFFFFFL) }) {
                         Text(stringResource(R.string.action_apply))
                     }
                 }

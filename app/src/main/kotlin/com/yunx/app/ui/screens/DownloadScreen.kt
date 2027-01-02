@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -434,7 +436,7 @@ private fun DownloadBatchBar(
             .padding(horizontal = 16.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextButton(onClick = onPauseAll, enabled = hasActive) {
+        GlasmioButton(onClick = onPauseAll, enabled = hasActive) {
             Icon(
                 imageVector = Icons.Outlined.Pause,
                 contentDescription = null,
@@ -443,7 +445,7 @@ private fun DownloadBatchBar(
             Spacer(modifier = Modifier.width(4.dp))
             Text(stringResource(R.string.dl_pause_all))
         }
-        TextButton(onClick = onResumeAll, enabled = hasResumable) {
+        GlasmioButton(onClick = onResumeAll, enabled = hasResumable) {
             Icon(
                 imageVector = Icons.Outlined.PlayArrow,
                 contentDescription = null,
@@ -453,7 +455,7 @@ private fun DownloadBatchBar(
             Text(stringResource(R.string.dl_resume_all))
         }
         Spacer(modifier = Modifier.weight(1f))
-        TextButton(onClick = onDeleteAll) {
+        GlasmioButton(onClick = onDeleteAll) {
             Icon(
                 imageVector = Icons.Outlined.Delete,
                 contentDescription = null,
@@ -844,25 +846,25 @@ private fun DownloadSubTaskRow(
                 // 主操作（暂停/继续/重试/打开）
                 when (task.status) {
                     DownloadTaskEntity.STATUS_DOWNLOADING,
-                    DownloadTaskEntity.STATUS_PENDING -> IconButton(onClick = onPause, modifier = Modifier.size(48.dp)) {
+                    DownloadTaskEntity.STATUS_PENDING -> GlasmioIconButton(onClick = onPause, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Outlined.Pause, contentDescription = stringResource(R.string.dl_pause),
                             tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)
                         )
                     }
-                    DownloadTaskEntity.STATUS_PAUSED -> IconButton(onClick = onResume, modifier = Modifier.size(48.dp)) {
+                    DownloadTaskEntity.STATUS_PAUSED -> GlasmioIconButton(onClick = onResume, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Outlined.PlayArrow, contentDescription = stringResource(R.string.dl_resume),
                             tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)
                         )
                     }
-                    DownloadTaskEntity.STATUS_FAILED -> IconButton(onClick = onResume, modifier = Modifier.size(48.dp)) {
+                    DownloadTaskEntity.STATUS_FAILED -> GlasmioIconButton(onClick = onResume, modifier = Modifier.size(48.dp)) {
                         Icon(
                             Icons.Outlined.Refresh, contentDescription = stringResource(R.string.dl_retry),
                             tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)
                         )
                     }
-                    DownloadTaskEntity.STATUS_COMPLETED -> IconButton(
+                    DownloadTaskEntity.STATUS_COMPLETED -> GlasmioIconButton(
                         onClick = { openSavedFile(context, DownloadSaver.primaryPath(task.savePath), task.fileName) },
                         modifier = Modifier.size(48.dp)
                     ) {
@@ -873,7 +875,7 @@ private fun DownloadSubTaskRow(
                     }
                 }
                 // 删除
-                IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                GlasmioIconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
                     Icon(
                         Icons.Outlined.Delete, contentDescription = stringResource(R.string.dl_delete),
                         tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)
@@ -919,7 +921,7 @@ private fun DownloadSubTaskRow(
                     // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
                     //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
                     if (!BaiduP2pSpec.isP2p(task.url)) {
-                        TextButton(onClick = {
+                        GlasmioButton(onClick = {
                             showMenu = false
                             copyToClipboard(context, task.url)
                             SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
@@ -929,7 +931,7 @@ private fun DownloadSubTaskRow(
                             Text(stringResource(R.string.dl_copy_url))
                         }
                     }
-                    TextButton(onClick = {
+                    GlasmioButton(onClick = {
                         showMenu = false
                         onRedownload()
                     }) {
@@ -937,7 +939,7 @@ private fun DownloadSubTaskRow(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.dl_redownload))
                     }
-                    TextButton(onClick = {
+                    GlasmioButton(onClick = {
                         showMenu = false
                         onRemove()
                     }) {
@@ -946,7 +948,7 @@ private fun DownloadSubTaskRow(
                         Text(stringResource(R.string.dl_delete_task))
                     }
                     if (downloadDebug) {
-                        TextButton(onClick = {
+                        GlasmioButton(onClick = {
                             showMenu = false
                             onOpenDebug(task.id)
                         }) {
@@ -1036,19 +1038,19 @@ private fun DownloadTaskCard(
                 // 主操作按钮
                 when (task.status) {
                     DownloadTaskEntity.STATUS_DOWNLOADING,
-                    DownloadTaskEntity.STATUS_PENDING -> IconButton(onClick = onPause) {
+                    DownloadTaskEntity.STATUS_PENDING -> GlasmioIconButton(onClick = onPause) {
                         Icon(Icons.Outlined.Pause, contentDescription = stringResource(R.string.dl_pause), tint = MaterialTheme.colorScheme.primary)
                     }
-                    DownloadTaskEntity.STATUS_PAUSED -> IconButton(onClick = onResume) {
+                    DownloadTaskEntity.STATUS_PAUSED -> GlasmioIconButton(onClick = onResume) {
                         Icon(Icons.Outlined.PlayArrow, contentDescription = stringResource(R.string.dl_resume), tint = MaterialTheme.colorScheme.primary)
                     }
-                    DownloadTaskEntity.STATUS_FAILED -> IconButton(onClick = onResume) {
+                    DownloadTaskEntity.STATUS_FAILED -> GlasmioIconButton(onClick = onResume) {
                         Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.dl_retry), tint = MaterialTheme.colorScheme.error)
                     }
                                         DownloadTaskEntity.STATUS_COMPLETED -> Row {
                         // APK 文件：额外显示「安装」按钮
                         if (task.fileName.endsWith(".apk", true)) {
-                            IconButton(onClick = {
+                            GlasmioIconButton(onClick = {
                                 installApk(context, DownloadSaver.primaryPath(task.savePath), task.fileName)
                             }) {
                                 Icon(
@@ -1058,7 +1060,7 @@ private fun DownloadTaskCard(
                                 )
                             }
                         }
-                        IconButton(onClick = {
+                        GlasmioIconButton(onClick = {
                             openSavedFile(context, DownloadSaver.primaryPath(task.savePath), task.fileName)
                         }) {
                             Icon(Icons.Outlined.OpenInNew, contentDescription = stringResource(R.string.dl_open), tint = MaterialTheme.colorScheme.primary)
@@ -1170,7 +1172,7 @@ private fun DownloadTaskCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = onRemove) {
+                GlasmioButton(onClick = onRemove) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,
                         contentDescription = null,
@@ -1200,7 +1202,7 @@ private fun DownloadTaskCard(
                     // ★ 百度 P2P 快照是几 KB 的 base64（含 fgid/uid/加密 key），不是可复制的直链：
                     //   与 DownloadLinkDialog 口径一致，P2P 任务不提供「复制直链」。
                     if (!BaiduP2pSpec.isP2p(task.url)) {
-                        TextButton(onClick = {
+                        GlasmioButton(onClick = {
                             showMenu = false
                             copyToClipboard(context, task.url)
                             SnackbarController.show(AppStrings.get(R.string.dl_url_copied))
@@ -1210,7 +1212,7 @@ private fun DownloadTaskCard(
                             Text(stringResource(R.string.dl_copy_url))
                         }
                     }
-                    TextButton(onClick = {
+                    GlasmioButton(onClick = {
                         showMenu = false
                         onRedownload()
                     }) {
@@ -1218,7 +1220,7 @@ private fun DownloadTaskCard(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.dl_redownload))
                     }
-                    TextButton(onClick = {
+                    GlasmioButton(onClick = {
                         showMenu = false
                         onRemove()
                     }) {
@@ -1227,7 +1229,7 @@ private fun DownloadTaskCard(
                         Text(stringResource(R.string.dl_delete_task))
                     }
                     if (downloadDebug) {
-                        TextButton(onClick = {
+                        GlasmioButton(onClick = {
                             showMenu = false
                             onOpenDebug(task.id)
                         }) {

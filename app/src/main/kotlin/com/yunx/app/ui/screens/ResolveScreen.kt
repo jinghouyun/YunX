@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
@@ -321,9 +323,8 @@ fun ResolveScreen(
                         {
                             val parent = viewModel.githubParentFullName
                             if (parent != null) {
-                                TextButton(
+                                GlasmioButton(
                                     onClick = { viewModel.openGitHubParentRepo() },
-                                    contentPadding = PaddingValues(vertical = 4.dp)
                                 ) {
                                     Text(
                                         text = "forked from $parent",
@@ -575,7 +576,7 @@ private fun ResolveInputContent(
             leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
             trailingIcon = {
                 if (link.isNotEmpty()) {
-                    IconButton(onClick = onClearLink) {
+                    GlasmioIconButton(onClick = onClearLink) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.rs_clear_link))
                     }
                 }
@@ -593,7 +594,7 @@ private fun ResolveInputContent(
             placeholder = { Text(stringResource(R.string.rs_auto_or_manual)) },
             trailingIcon = {
                 if (pwd.isNotEmpty()) {
-                    IconButton(onClick = onClearPwd) {
+                    GlasmioIconButton(onClick = onClearPwd) {
                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.rs_clear_code))
                     }
                 }
@@ -602,7 +603,7 @@ private fun ResolveInputContent(
             shape = MaterialTheme.shapes.large
         )
 
-        Button(
+        GlasmioButton(
             onClick = {
                 // 统一入口：先试视频、再试 GitHub / 网盘（分流在 ViewModel 内完成）
                 viewModel.startVideoResolve(link, pwd)
@@ -684,7 +685,7 @@ private fun HomeShortcutsSection(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onOpenBookmarks) {
+            GlasmioButton(onClick = onOpenBookmarks) {
                 Icon(
                     imageVector = Icons.Outlined.BookmarkBorder,
                     contentDescription = null,
@@ -939,16 +940,13 @@ private fun ClipboardSuggestCard(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onDismiss) {
+                GlasmioButton(onClick = onDismiss) {
                     Text(stringResource(R.string.rs_ignore), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Spacer(modifier = Modifier.width(4.dp))
-                Button(
+                GlasmioButton(
                     onClick = onPaste,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    emphasis = io.github.neoruaa.glasmio.glass.GlassEmphasis.Prominent
                 ) {
                     Text(stringResource(R.string.rs_paste_and_resolve))
                 }

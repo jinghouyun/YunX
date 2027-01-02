@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -658,9 +659,8 @@ private fun OnboardingBottomBar(
             exit = fadeOut(effectsFast()),
             modifier = Modifier.align(Alignment.CenterStart)
         ) {
-            TextButton(
+            GlasmioButton(
                 onClick = onPrev,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.ChevronLeft,
@@ -680,11 +680,10 @@ private fun OnboardingBottomBar(
             label = "onboardingAction"
         ) { p ->
             val last = p == pageCount - 1
-            Button(
+            GlasmioButton(
                 onClick = { if (last) onFinish() else onNext() },
                 // 只有最后一页可能被禁用（Android 9- 未授予存储权限）
                 enabled = !last || finishEnabled,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp)
             ) {
                 if (last) {
                     Icon(

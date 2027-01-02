@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Intent
 import android.net.Uri
@@ -143,7 +145,7 @@ fun XunleiLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_xunlei_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
@@ -213,7 +215,7 @@ fun XunleiLoginScreen(
                         singleLine = true,
                         shape = MaterialTheme.shapes.large
                     )
-                    Button(
+                    GlasmioButton(
                         onClick = { viewModel.loginWithSms(username, smsCode, smsStep.smsCreditKey, smsStep.smsToken) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         enabled = smsCode.isNotBlank()
@@ -232,7 +234,7 @@ fun XunleiLoginScreen(
                     )
                     // 短信发不出时的应用内验证兜底（应用内 WebView 承载验证页；核心验证仍走自有短信流）
                     if (smsStep.reviewUrl.isNotBlank()) {
-                        TextButton(
+                        GlasmioButton(
                             onClick = {
                                 // 用与登录请求一致的设备签名（deviceSign = div101.xxx）：
                                 // 验证页会把 URL 里的 deviceid 原样当 devicesign 用，
@@ -280,7 +282,7 @@ fun XunleiLoginScreen(
                             singleLine = true,
                             shape = MaterialTheme.shapes.large
                         )
-                        Button(
+                        GlasmioButton(
                             onClick = {
                                 viewModel.loginWithSms(
                                     smsMobile, smsCode,
@@ -324,7 +326,7 @@ fun XunleiLoginScreen(
                         label = { Text(stringResource(R.string.lg_password)) },
                         leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                         trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            GlasmioIconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                                     contentDescription = if (passwordVisible) stringResource(R.string.lg_hide_password) else stringResource(R.string.lg_show_password)
@@ -336,7 +338,7 @@ fun XunleiLoginScreen(
                         singleLine = true,
                         shape = MaterialTheme.shapes.large
                     )
-                    Button(
+                    GlasmioButton(
                         onClick = { viewModel.login(username, password) },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         enabled = username.isNotBlank() && password.isNotBlank()
@@ -347,7 +349,7 @@ fun XunleiLoginScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             // 网页登录入口：扫码 / 验证码都在官网页面里完成，不受本应用的登录接口风控影响
-            OutlinedButton(
+            GlasmioButton(
                 onClick = onWebLogin,
                 modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
@@ -368,7 +370,7 @@ fun XunleiLoginScreen(
 
             if (mode == MODE_PASSWORD && step?.needSms != true) {
                 // 未设置密码：跳转迅雷官网设置（浏览器打开）
-                TextButton(
+                GlasmioButton(
                     onClick = {
                         runCatching {
                             context.startActivity(
@@ -413,7 +415,7 @@ private fun ColumnScope.SmsSendButton(
     val canClick = enabled && !sending && cooldown == 0
     // 首次发送用主色按钮（引导），已发送后降级为次要按钮（避免误点）
     if (!sent) {
-        FilledTonalButton(
+        GlasmioButton(
             onClick = onSend,
             modifier = Modifier.fillMaxWidth().height(48.dp),
             enabled = canClick
@@ -425,7 +427,7 @@ private fun ColumnScope.SmsSendButton(
             }
         }
     } else {
-        TextButton(
+        GlasmioButton(
             onClick = onSend,
             modifier = Modifier.align(Alignment.CenterHorizontally),
             enabled = canClick

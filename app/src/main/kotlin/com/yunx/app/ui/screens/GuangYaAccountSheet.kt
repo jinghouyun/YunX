@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.ui.res.stringResource
 import io.github.neoruaa.glasmio.ui.GlasmioBottomSheet
 import androidx.compose.ui.draw.clip
@@ -194,11 +195,11 @@ fun GuangYaAccountSheet(
                     )
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         if (tokenTruncated) {
-                            TextButton(onClick = { showFullToken = !showFullToken }) {
+                            GlasmioButton(onClick = { showFullToken = !showFullToken }) {
                                 Text(if (showFullToken) stringResource(R.string.sh_collapse) else stringResource(R.string.sh_expand_all))
                             }
                         }
-                        TextButton(
+                        GlasmioButton(
                             onClick = {
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 clipboard.setPrimaryClip(ClipData.newPlainText("guangya_token", account.accessToken))

@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.webkit.CookieManager
@@ -286,14 +288,14 @@ fun VideoLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_platform_login_title, platform.displayName),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving && !isSavingManual) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
                 actions = {
                     // 刷新：登录流程里的失败（验证码 token 失效、页面状态过期）平台自己会提示「请刷新网页」，
                     // 得给用户一个能刷的入口 —— 以前只能返回再进来
-                    IconButton(
+                    GlasmioIconButton(
                         onClick = {
                             if (!isSaving && !isSavingManual) {
                                 loadError = null
@@ -310,7 +312,7 @@ fun VideoLoginScreen(
                         )
                     }
                     // 手动输入 Cookie
-                    IconButton(
+                    GlasmioIconButton(
                         onClick = { if (!isSaving && !isSavingManual) showCookieDialog = true },
                         enabled = !isSaving && !isSavingManual
                     ) {
@@ -320,7 +322,7 @@ fun VideoLoginScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    TextButton(
+                    GlasmioButton(
                         onClick = {
                             scope.launch {
                                 isSaving = true
@@ -397,7 +399,7 @@ fun VideoLoginScreen(
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(14.dp))
-                        Button(
+                        GlasmioButton(
                             onClick = {
                                 loadError = null
                                 isLoading = true
@@ -557,7 +559,7 @@ private fun ManualCookieLoginScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_platform_login_title, platform.displayName),
                 navigation = {
-                    IconButton(onClick = { if (!isSaving) onBack() }) {
+                    GlasmioIconButton(onClick = { if (!isSaving) onBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },
@@ -622,7 +624,7 @@ private fun ManualCookieLoginScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Button(
+            GlasmioButton(
                 onClick = {
                     scope.launch {
                         isSaving = true

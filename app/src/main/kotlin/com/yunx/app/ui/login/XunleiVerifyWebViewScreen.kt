@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.login
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.graphics.Bitmap
 import android.net.Uri
@@ -187,7 +188,7 @@ fun XunleiVerifyWebViewScreen(
             YunXGlassTopBar(
                 title = stringResource(R.string.lg_xunlei_verify_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.lg_back))
                     }
                 },

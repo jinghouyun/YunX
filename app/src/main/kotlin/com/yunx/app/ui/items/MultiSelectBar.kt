@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.items
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -82,7 +83,7 @@ internal fun MultiSelectBar(
                         tooltip = { PlainTooltip { Text(action.label) } },
                         state = rememberTooltipState()
                     ) {
-                        IconButton(onClick = action.onClick, enabled = count > 0 && !busy) {
+                        GlasmioIconButton(onClick = action.onClick, enabled = count > 0 && !busy) {
                             Icon(
                                 imageVector = action.icon,
                                 contentDescription = action.label,

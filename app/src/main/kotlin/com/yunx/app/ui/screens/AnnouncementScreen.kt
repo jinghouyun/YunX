@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -373,7 +374,7 @@ private fun AnnouncementImageViewerPage(
                     translationY = offset.y
                 )
         )
-        IconButton(
+        GlasmioIconButton(
             onClick = onClose,
             modifier = Modifier
                 .align(Alignment.TopStart)

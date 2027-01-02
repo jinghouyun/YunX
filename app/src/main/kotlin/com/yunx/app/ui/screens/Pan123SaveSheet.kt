@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -156,7 +157,7 @@ internal fun Pan123SaveContent(
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            TextButton(onClick = { cloudViewModel.loadRoot() }) {
+                            GlasmioButton(onClick = { cloudViewModel.loadRoot() }) {
                                 Text(stringResource(R.string.csb_cloud_retry))
                             }
                         }
@@ -203,7 +204,7 @@ internal fun Pan123SaveContent(
 
             val currentDirName =
                 (cloudState as? Pan123CloudUiState.Loaded)?.pathNames?.lastOrNull() ?: stringResource(R.string.csb_move_root_dir)
-            Button(
+            GlasmioButton(
                 onClick = {
                     val dirId = (cloudState as? Pan123CloudUiState.Loaded)?.dirId ?: "0"
                     resolveViewModel.saveToCloud(dirId)

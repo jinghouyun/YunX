@@ -18,6 +18,8 @@
 
 package com.yunx.app.ui.screens
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
+import io.github.neoruaa.glasmio.ui.GlasmioButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.Manifest
 import androidx.activity.compose.BackHandler
@@ -331,7 +333,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             YunXGlassTopBar(
                 title = stringResource(R.string.dl_engine_title),
                 navigation = {
-                    IconButton(onClick = onBack) {
+                    GlasmioIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
@@ -488,7 +490,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                         }
                                     )
                                     if (storageBlocked) {
-                                        TextButton(onClick = { requestStoragePermission() }) {
+                                        GlasmioButton(onClick = { requestStoragePermission() }) {
                                             Icon(
                                                 Icons.Outlined.FolderOpen,
                                                 contentDescription = null,
@@ -564,7 +566,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                     // 而且只留「重启」——都切到 Gopeed 了，单独「停止引擎」这个动作没有意义；
                                     // 引擎卡住时能自救的才是重启（停止 + 再启动，stop 是幂等的）。
                                     if (engineOn) {
-                                        TextButton(onClick = {
+                                        GlasmioButton(onClick = {
                                             action {
                                                 withContext(Dispatchers.IO) {
                                                     GopeedEngine.stop()
@@ -587,7 +589,7 @@ fun DownloadEngineScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                             Text(stringResource(R.string.dl_engine_restart))
                                         }
                                     }
-                                    TextButton(onClick = {
+                                    GlasmioButton(onClick = {
                                         action {
                                             withContext(Dispatchers.IO) {
                                                 // uninstall 不允许在运行中删（Go core 还占着 .so），先停掉
@@ -801,7 +803,7 @@ private fun KernelCloudSheet(
 
             // ① 主按钮：说明里有「[网盘下载](…)」才给网盘通道
             if (release.panUrl != null) {
-                Button(
+                GlasmioButton(
                     onClick = onPan,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -820,7 +822,7 @@ private fun KernelCloudSheet(
 
             // ② 次按钮：GitHub 下载（再选直链 / 镜像站）
             if (release.panUrl != null) {
-                OutlinedButton(
+                GlasmioButton(
                     onClick = onGithub,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -835,7 +837,7 @@ private fun KernelCloudSheet(
                     Text(stringResource(R.string.dl_kernel_github_download))
                 }
             } else {
-                Button(
+                GlasmioButton(
                     onClick = onGithub,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -858,7 +860,7 @@ private fun KernelCloudSheet(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onDismiss) {
+                GlasmioButton(onClick = onDismiss) {
                     Text(stringResource(R.string.action_cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -878,7 +880,7 @@ private fun KernelGithubDialog(
         title = { Text(stringResource(R.string.dl_kernel_github_download)) },
         text = {
             Column {
-                Button(onClick = onDirect, modifier = Modifier.fillMaxWidth()) {
+                GlasmioButton(onClick = onDirect, modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         imageVector = Icons.Outlined.Download,
                         contentDescription = null,
@@ -888,7 +890,7 @@ private fun KernelGithubDialog(
                     Text(stringResource(R.string.dl_kernel_github_direct))
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onMirror, modifier = Modifier.fillMaxWidth()) {
+                GlasmioButton(onClick = onMirror, modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         imageVector = Icons.Outlined.Cloud,
                         contentDescription = null,
@@ -1110,22 +1112,20 @@ private fun EngineActionButton(
     onClick: () -> Unit
 ) {
     if (selected) {
-        FilledTonalButton(
+        GlasmioButton(
             onClick = onClick,
             enabled = false,
             modifier = Modifier.fillMaxWidth().height(44.dp),
-            shape = RoundedCornerShape(14.dp)
         ) {
             Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(label, style = MaterialTheme.typography.labelLarge)
         }
     } else {
-        OutlinedButton(
+        GlasmioButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().height(44.dp),
-            shape = RoundedCornerShape(14.dp)
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))

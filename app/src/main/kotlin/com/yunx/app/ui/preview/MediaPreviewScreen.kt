@@ -18,6 +18,7 @@
 
 package com.yunx.app.ui.preview
 
+import io.github.neoruaa.glasmio.ui.GlasmioIconButton
 import com.yunx.app.ui.components.YunXGlassTopBar
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -143,7 +144,7 @@ fun MediaPreviewScreen(
                 YunXGlassTopBar(
                     title = title,
                     navigation = {
-                        IconButton(onClick = onClose) {
+                        GlasmioIconButton(onClick = onClose) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.rs_back)
@@ -152,7 +153,7 @@ fun MediaPreviewScreen(
                     },
                     actions = {
                         if (downloadCurrent != null) {
-                            IconButton(onClick = { downloadCurrent(currentPage) }) {
+                            GlasmioIconButton(onClick = { downloadCurrent(currentPage) }) {
                                 Icon(
                                     Icons.Outlined.Download,
                                     contentDescription = stringResource(R.string.rs_download)
